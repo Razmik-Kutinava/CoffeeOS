@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-11)
 
+## 2026-11-13 — #73 ОФД / G5 prod probe (без правок кода)
+
+- Local G1–G4: Rails 41 runs / 0 fail · JS OrderReceipt+poll 8/0.
+- Прод: `/callbacks/tbank` отвечает 401 на пустой payload; `FiscalReceipt=0`; last tbank Point A 2026-11-05; lazy chunk OrderReceipt с fiscal testids на месте.
+- G5 не закрыт: нужен один live pay после fiscal notify ON. [MCP](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md).
+
 ## 2026-11-10 — 🚀 SMS «Готов!» + карточка ready на прод
 
 - Push `develop` → `ccd04d32` (SMS GREEN `8f262444` + сверка #75 + CI-фиксы: RuboCop, nokogiri 1.19.7, rails-html-sanitizer 1.7.2, Rails **8.1.4.1**).

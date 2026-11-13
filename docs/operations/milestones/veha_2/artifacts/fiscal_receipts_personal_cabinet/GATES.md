@@ -27,7 +27,7 @@ Scope: RECEIPT webhook Т-Банка → хранение `FiscalReceipt` → AP
   EVIDENCE: automatic-evidence=v1; definition-sha256=9f2a63a6d767efb07741dcad4fd4306cc13d65ea190996c99b6406df80e31959; exit=0; EXPECT=matched; output-sha256=6a1a8577c958a5c8b85957bc575d955ac7a14711ff22655f090b7fe2f663b10e; output-bytes=1623; shell=C:\Windows\system32\cmd.exe; cwd=C:\Tools\workarea\CoffeeOS; path=54c8ad8163c5/77 entries
 
 - [ ] G5: hot-path Fly MCP Point A — live RECEIPT → чек в ЛК
-  EVIDENCE: pending — skip until fiscal notify ON на терминале + deploy; artifact under artifacts/fiscal_receipts_personal_cabinet/mcp/; PASS = Point A tenant `2fdee1ac-4674-41ee-b89e-87b45643f789` · Status=RECEIPT на `/callbacks/tbank` · `FiscalReceipt` · ссылка «Чек» в карточке заказа
+  EVIDENCE: 2026-11-13 PARTIAL — [mcp/fly_v525_2026-11-13/MCP_RESULT.md](mcp/fly_v525_2026-11-13/MCP_RESULT.md) · G1–G4 PASS · endpoint 401 OK · OrderReceipt chunk на проде с fiscal testids · `FiscalReceipt=0` · last tbank Point A = 2026-11-05 (до enable) · **ждёт один live pay после fiscal notify ON** · PASS = RECEIPT → `FiscalReceipt` → ссылка «Чек» в ЛК
 
 <!--
 CoffeeOS #73 unlazy:

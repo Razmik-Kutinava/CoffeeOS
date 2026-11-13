@@ -2,13 +2,14 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-11-10 · **ctx_trim:** `2026-11-02`  
+**Дата:** 2026-11-13 · **ctx_trim:** `2026-11-02`  
 **Ветка:** `develop`  
 **Субагенты-батч:** last=never · tasks_since≥8 · `⚠️ Субагенты: пора` (не блокер)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **🚀 SMS «Готов!» на прод** (2026-11-10) · `ccd04d32` · CI [42830433851](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/42830433851) · deploy [42831055166](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/42831055166) · Sentry 0 · MCP smoke PASS · live SMS 👤 · [todo](todo.md) | 👤 заказ → Готово → SMS + X |
+| **#73 ОФД G5 probe** (2026-11-13) · Local G1–G4 PASS · prod `FiscalReceipt=0` · endpoint OK · UI chunk OK · [MCP](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md) · [todo](todo.md) | 👤 1 live pay Point A → RECEIPT → чек в ЛК |
+| **🚀 SMS «Готов!» на прод** (2026-11-10) · `ccd04d32` · CI/deploy PASS · live SMS 👤 | 👤 заказ → Готово → SMS + X |
 | **Сверка #75/#76** · запушено с SMS · [todo](todo.md) | — |
 | **SMS ready UX** · на проде · [todo](todo.md) | 👤 приёмка |
 | **MCP SMS-ссылка PASS** (2026-11-02) · без телефона · happy/conflict/invalid · [MCP_SMS_LINK](../milestones/veha_2/artifacts/mcp/fly_v524_2026-11-02/MCP_SMS_LINK.md) · [todo](todo.md) | дальше по плану владельца |
