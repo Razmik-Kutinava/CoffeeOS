@@ -167,15 +167,19 @@ module Shop
       # Guard: chk_order_amounts / validates discount >= 0 (cart ≤ promo → GrowthPromo skips).
       return if priced[:discount_amount].to_d.negative?
 
-      order.update!(
-        discount_amount: priced[:discount_amount],
-        final_amount: priced[:final_amount]
-      )
-      merged = data.deep_dup
-      merged["save_sbp_account"] = true
-      merged["growth_promo_intent"] = true
-      merged["cart_total_before_growth"] = priced[:cart_total_before].to_s
-      payment.update!(amount: priced[:final_amount], provider_data: merged)
+      ActiveRecord::Base.transaction do
+        if Payments::GrowthPromo.reserve!(customer: customer, order: order)
+          order.update!(
+            discount_amount: priced[:discount_amount],
+            final_amount: priced[:final_amount]
+          )
+          merged = data.deep_dup
+          merged["save_sbp_account"] = true
+          merged["growth_promo_intent"] = true
+          merged["cart_total_before_growth"] = priced[:cart_total_before].to_s
+          payment.update!(amount: priced[:final_amount], provider_data: merged)
+        end
+      end
       order.reload
       payment.reload
     end

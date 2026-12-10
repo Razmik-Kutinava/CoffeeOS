@@ -121,10 +121,11 @@ module TestFactories
     end
   end
 
-  def create_mobile_customer!(phone: "+79#{format('%09d', rand(1_000_000_000))}", email: nil)
+  def create_mobile_customer!(phone: "+79#{format('%09d', rand(1_000_000_000))}", email: nil, phone_verified: false)
     MobileCustomer.create!(
       phone: phone,
       email: email,
+      phone_verified: phone_verified,
       first_name: "Test",
       last_name: "Customer",
       is_active: true

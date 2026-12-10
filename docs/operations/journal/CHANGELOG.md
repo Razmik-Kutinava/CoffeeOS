@@ -11,6 +11,17 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-10 — Промо 11 ₽ только по подтверждённому телефону (Вариант А)
+
+- Право на промо: подтверждённый телефон (не `recycled_risk`) + отметка «сохранить карту/СБП» + акция включена на точке и порог не исчерпан + по `phone_digest` промо ещё не использовано (глобально). Проверка по хешу карты/СБП из промо убрана; остальные блокировки по карте/СБП без изменений.
+- Новая глобальная таблица `growth_promo_claims` (без RLS): атомарный резерв `INSERT … ON CONFLICT (phone_digest)` в транзакции заказа (`OrderCreator`, `SbpPaymentInitiator`), срок = время на оплату + 5 мин; занят — обычная цена. Резерв отменённого заказа освобождается при следующем резерве.
+- Списание промо в `Callbacks::PaymentStatusUpdater` при переходе в succeeded, независимо от привязки карты; двойное списание (поздняя оплата после перехвата резерва) — warn + `Rails.error.report` с `order_id`/`phone_digest`.
+- `phone_digest` строится после `PhoneNormalizer` (для канонических номеров хеш прежний). Записи о промо больше не удаляются (срок 2 года убран).
+- Сняты решения TASK_102: `cover_saved_method!`, `Payments::GrowthLedgerBackfill` + rake; источники `saved_without_promo` / `backfill_pre_promo` не считаются ни в праве, ни в счётчике точки. **Правка старой миграции `20261005140000`**: убран вызов backfill (остался только `add_column :source`).
+- `mobile_customers.phone_verified_at` / `phone_verified_via` (`callcheck` | `sms`), без бэкфилла; CHECK добавлен `NOT VALID`, `VALIDATE` — отдельной миграцией `20261210120200` (запись не блокируется).
+- Аудит переключателя кампании в УК: `AdminAuditLog` `point_campaign_setting_changed` (кто, request_id, точка, было → стало по enabled/threshold).
+- Bugbot: 1 medium (резерв отменённого заказа держался до 35 мин) → fixed. Security: medium+ нет; low-гонка consume vs перехват → условный UPDATE. Полный `rails test` PASS. Коммит без пуша (решение владельца). [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Промо-11-только-по-подтверждённому-телефону.md)
+
 ## 2026-12-10 — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
 
 - Новая карта: полный редирект на `PaymentURL` за флагом `SHOP_NEW_CARD_BANK_FORM` (default 1; 0 → FinishAuthorize). Хост проверяется строго: только https и `tbank.ru` / `tinkoff.ru` / `tcsbank.ru` по границе домена; тесты на `evil-tbank.ru`, `tbank.ru.evil.com`.

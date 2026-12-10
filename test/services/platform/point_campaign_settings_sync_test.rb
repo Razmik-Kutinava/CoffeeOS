@@ -50,4 +50,61 @@ class Platform::PointCampaignSettingsSyncTest < ActiveSupport::TestCase
 
     assert_nil PointCampaignSetting.find_by(point_id: @city_twin.id, campaign_type: "card_binding_promo")
   end
+
+  test "audit log: enabling promo records actor, point and from/to" do
+    admin = create_uk_admin!(email: "uk-audit-#{SecureRandom.hex(3)}@test.local")
+
+    assert_difference -> { audit_logs.count }, 1 do
+      Platform::PointCampaignSettingsSync.call(
+        tenant: @tenant, enabled: true, threshold: 25, actor: admin, request_id: "req-1"
+      )
+    end
+
+    log = audit_logs.last
+    setting = PointCampaignSetting.card_binding_promo_for(@tenant.id)
+    assert_equal admin.id, log.actor_id
+    assert_equal @tenant.id, log.tenant_id
+    assert_equal setting.id, log.entity_id
+    assert_equal "PointCampaignSetting", log.entity_type
+    assert_equal "req-1", log.request_id
+    assert_equal({ "from" => nil, "to" => true }, log.details["enabled"])
+    assert_equal({ "from" => nil, "to" => 25 }, log.details["threshold"])
+  end
+
+  test "audit log on each change: disable and threshold change" do
+    Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: true, threshold: 10)
+
+    assert_difference -> { audit_logs.count }, 1 do
+      Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: false, threshold: 10)
+    end
+    assert_equal({ "from" => true, "to" => false }, audit_logs.last.details["enabled"])
+    refute audit_logs.last.details.key?("threshold")
+
+    assert_difference -> { audit_logs.count }, 1 do
+      Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: false, threshold: 30)
+    end
+    assert_equal({ "from" => 10, "to" => 30 }, audit_logs.last.details["threshold"])
+    refute audit_logs.last.details.key?("enabled")
+  end
+
+  test "no audit log when values did not change" do
+    Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: true, threshold: 40)
+
+    assert_no_difference -> { audit_logs.count } do
+      Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: true, threshold: 40)
+      Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: "1", threshold: "40")
+    end
+  end
+
+  test "no audit log when a new setting is created disabled" do
+    assert_no_difference -> { audit_logs.count } do
+      Platform::PointCampaignSettingsSync.call(tenant: @tenant, enabled: false, threshold: 100)
+    end
+  end
+
+  private
+
+  def audit_logs
+    AdminAuditLog.where(action: Platform::PointCampaignSettingAudit::ACTION).order(:created_at)
+  end
 end

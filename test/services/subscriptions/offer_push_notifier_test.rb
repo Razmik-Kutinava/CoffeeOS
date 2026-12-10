@@ -10,7 +10,7 @@ module Subscriptions
 
     setup do
       @tenant = create_tenant!
-      @customer = create_mobile_customer!(email: "opn-#{SecureRandom.hex(4)}@example.com")
+      @customer = create_mobile_customer!(email: "opn-#{SecureRandom.hex(4)}@example.com", phone_verified: true)
       @customer.update!(push_enabled: true, push_token: "fcm-offer-token", push_enabled_at: Time.current,
                         pwa_installed_at: Time.current)
       SubscriptionOfferSetting.create!(

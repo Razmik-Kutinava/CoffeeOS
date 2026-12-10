@@ -14,6 +14,9 @@ class MobileCustomer < ApplicationRecord
     recycled_risk: "recycled_risk"
   }, default: :unknown
 
+  PHONE_VERIFIED_VIA = %w[callcheck sms].freeze
+
+  validates :phone_verified_via, inclusion: { in: PHONE_VERIFIED_VIA }, allow_nil: true
   validates :phone, uniqueness: true, allow_nil: true,
                     format: { with: /\A[+]?[0-9]{10,15}\z/ }, if: -> { phone.present? }
   validates :email, presence: true, uniqueness: true,
@@ -48,6 +51,19 @@ class MobileCustomer < ApplicationRecord
     return if push_enabled_at.present?
 
     update!(push_enabled_at: Time.current)
+  end
+
+  def mark_phone_verified!(via:)
+    self.phone_verified = true
+    self.phone_verified_at = Time.current
+    self.phone_verified_via = via
+  end
+
+  # Перенос подтверждения между профилями одного гостя (merge / checkout по email).
+  def copy_phone_verification_from(other)
+    self.phone_verified = true
+    self.phone_verified_at = other.phone_verified_at
+    self.phone_verified_via = other.phone_verified_via
   end
 
   def mark_email_collected!

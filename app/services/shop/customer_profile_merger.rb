@@ -76,7 +76,7 @@ module Shop
           soft_deactivate_donor!
         end
         @survivor.phone = normalized
-        @survivor.phone_verified = true
+        @survivor.mark_phone_verified!(via: "sms")
         @survivor.is_active = true
         @survivor.save!
       end
@@ -107,9 +107,13 @@ module Shop
 
       if @survivor.phone.blank? && @donor.phone.present?
         @survivor.phone = @donor.phone
-        @survivor.phone_verified = @donor.phone_verified
+        if @donor.phone_verified
+          @survivor.copy_phone_verification_from(@donor)
+        else
+          @survivor.phone_verified = false
+        end
       elsif @donor.phone.present? && @donor.phone_verified && !@survivor.phone_verified
-        @survivor.phone_verified = true if @survivor.phone == @donor.phone
+        @survivor.copy_phone_verification_from(@donor) if @survivor.phone == @donor.phone
       end
 
       if @survivor.receipt_email.blank? && @donor.receipt_email.present?
@@ -210,6 +214,8 @@ module Shop
       @donor.phone = nil
       @donor.email_verified = false
       @donor.phone_verified = false
+      @donor.phone_verified_at = nil
+      @donor.phone_verified_via = nil
       @donor.is_active = false
       @donor.save!(validate: false)
     end

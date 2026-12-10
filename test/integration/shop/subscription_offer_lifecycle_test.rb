@@ -10,7 +10,7 @@ class Shop::SubscriptionOfferLifecycleTest < ActionDispatch::IntegrationTest
   setup do
     @tenant = create_tenant!
     @email = "soslc-#{SecureRandom.hex(4)}@example.com"
-    @customer = create_mobile_customer!(email: @email)
+    @customer = create_mobile_customer!(email: @email, phone_verified: true)
     SubscriptionOfferSetting.create!(
       point_id: @tenant.id,
       enabled: true,
@@ -133,9 +133,9 @@ class Shop::SubscriptionOfferLifecycleTest < ActionDispatch::IntegrationTest
         assert_equal "not_shown", state_status
       end
 
-      Payments::GrowthPromo.mark_used!(
-        phone: @customer.phone, method_hash: "hash-95-lc", method_type: "card",
-        customer_id: @customer.id, tenant_id: @tenant.id
+      CardBindingAttempt.record!(
+        method_type: "card", phone: @customer.phone, account_id: @customer.id,
+        point_id: @tenant.id, is_growth_event: true
       )
       assert_step(sess, status: "not_shown", banner: true, unread: false)
     end

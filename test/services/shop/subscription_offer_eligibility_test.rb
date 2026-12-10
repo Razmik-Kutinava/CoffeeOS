@@ -8,7 +8,7 @@ class Shop::SubscriptionOfferEligibilityTest < ActiveSupport::TestCase
 
   setup do
     @tenant = create_tenant!
-    @customer = create_mobile_customer!(email: "elig-#{SecureRandom.hex(4)}@example.com")
+    @customer = create_mobile_customer!(email: "elig-#{SecureRandom.hex(4)}@example.com", phone_verified: true)
     @settings = SubscriptionOfferSetting.create!(
       point_id: @tenant.id,
       enabled: true,
@@ -121,13 +121,34 @@ class Shop::SubscriptionOfferEligibilityTest < ActiveSupport::TestCase
     )
     create_order!(status: :issued)
     @customer.update!(pwa_installed_at: Time.current)
-    Payments::GrowthPromo.mark_used!(
-      phone: @customer.phone,
-      method_hash: "hash-sub-elig-1",
-      method_type: "card",
-      customer_id: @customer.id,
-      tenant_id: @tenant.id
+    CardBindingAttempt.record!(
+      method_type: "card", phone: @customer.phone, account_id: @customer.id,
+      point_id: @tenant.id, is_growth_event: true
     )
+
+    refute Payments::GrowthPromo.available?(@customer, @tenant)
+    assert_equal true, Shop::SubscriptionOfferEligibility.check(@customer, @tenant)
+  end
+
+  test "promo campaign disabled at point: offer works as before" do
+    PointCampaignSetting.create!(
+      point_id: @tenant.id, campaign_type: PointCampaignSetting::CAMPAIGN_CARD_BINDING_PROMO,
+      enabled: false, threshold: 1000, counter: 0, config: { "promo_amount_rub" => 11 }
+    )
+    create_order!(status: :issued)
+    @customer.update!(pwa_installed_at: Time.current)
+
+    assert_equal true, Shop::SubscriptionOfferEligibility.check(@customer, @tenant)
+  end
+
+  test "phone not verified: no 11₽, offer is not blocked by promo" do
+    PointCampaignSetting.create!(
+      point_id: @tenant.id, campaign_type: PointCampaignSetting::CAMPAIGN_CARD_BINDING_PROMO,
+      enabled: true, threshold: 1000, counter: 0, config: { "promo_amount_rub" => 11 }
+    )
+    @customer.update!(phone_verified: false)
+    create_order!(status: :issued)
+    @customer.update!(pwa_installed_at: Time.current)
 
     refute Payments::GrowthPromo.available?(@customer, @tenant)
     assert_equal true, Shop::SubscriptionOfferEligibility.check(@customer, @tenant)

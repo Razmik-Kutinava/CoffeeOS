@@ -386,6 +386,56 @@ class Shop::OrderCreatorTest < ActiveSupport::TestCase
     assert_equal "accepted", order.status
   end
 
+  # Вариант А: промо 11₽ резервируется на телефон в транзакции заказа.
+  test "growth promo: card with save_card gets promo price and reservation" do
+    customer, order = with_growth_promo { |c| [ c, promo_order!(c, save_card: true) ] }
+
+    assert_equal 11.to_d, order.final_amount
+    assert_equal 11.to_d, order.payments.first.amount
+    assert ActiveModel::Type::Boolean.new.cast(order.payments.first.provider_data["growth_promo_intent"])
+    assert_equal order.id, GrowthPromoClaim.find_by!(customer_id: customer.id).order_id
+  end
+
+  test "growth promo: card without save_card keeps regular price, no reservation" do
+    customer, order = with_growth_promo { |c| [ c, promo_order!(c, save_card: false) ] }
+
+    assert_equal 200.to_d, order.final_amount
+    assert_equal 200.to_d, order.payments.first.amount
+    refute ActiveModel::Type::Boolean.new.cast(order.payments.first.provider_data&.dig("growth_promo_intent"))
+    refute GrowthPromoClaim.exists?(customer_id: customer.id)
+  end
+
+  test "growth promo: second pending order of same phone gets regular price" do
+    customer, orders = with_growth_promo { |c| [ c, 2.times.map { promo_order!(c, save_card: true) } ] }
+
+    assert_equal 11.to_d, orders[0].final_amount
+    assert ActiveModel::Type::Boolean.new.cast(orders[0].payments.first.provider_data["growth_promo_intent"])
+    assert_equal 200.to_d, orders[1].final_amount
+    assert_equal 0.to_d, orders[1].discount_amount
+    assert_equal 200.to_d, orders[1].payments.first.amount
+    refute ActiveModel::Type::Boolean.new.cast(orders[1].payments.first.provider_data["growth_promo_intent"])
+    assert_equal orders[0].id, GrowthPromoClaim.find_by!(customer_id: customer.id).order_id
+  end
+
+  def with_growth_promo
+    old_simulate = ENV["SHOP_SIMULATE_PAYMENT"]
+    ENV["SHOP_SIMULATE_PAYMENT"] = "0"
+    PointCampaignSetting.create!(
+      point_id: @tenant.id, campaign_type: PointCampaignSetting::CAMPAIGN_CARD_BINDING_PROMO,
+      enabled: true, threshold: 1000, counter: 0, config: { "promo_amount_rub" => 11 }
+    )
+    yield create_mobile_customer!(phone: "+7900#{rand(1_000_000..9_999_999)}", phone_verified: true)
+  ensure
+    ENV["SHOP_SIMULATE_PAYMENT"] = old_simulate
+  end
+
+  def promo_order!(customer, save_card:)
+    session = build_session_with_item
+    Shop::CustomerSession.set_customer_id!(session, @tenant.id, customer.id)
+    params = { payment_method: "card", email: "", name: "Promo", save_card: save_card }
+    Shop::OrderCreator.new(session, tenant: @tenant).call!(params, gateway: false)
+  end
+
   # T-B2b
   test "still allows email_verified without phone" do
     email = "email-only-#{SecureRandom.hex(3)}@example.com"

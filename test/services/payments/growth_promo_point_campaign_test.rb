@@ -11,7 +11,7 @@ class Payments::GrowthPromoPointCampaignTest < ActiveSupport::TestCase
     @tenant_b = create_tenant!(slug: "camp-b-#{SecureRandom.hex(3)}")
     Current.tenant_id = @tenant_a.id
     @phone = "+7902#{format('%07d', rand(10_000_000))}"
-    @customer = create_mobile_customer!(phone: @phone, email: "camp-#{SecureRandom.hex(3)}@example.com")
+    @customer = create_mobile_customer!(phone: @phone, email: "camp-#{SecureRandom.hex(3)}@example.com", phone_verified: true)
   end
 
   teardown do
@@ -96,7 +96,7 @@ class Payments::GrowthPromoPointCampaignTest < ActiveSupport::TestCase
     )
 
     Current.tenant_id = @tenant_b.id
-    other = create_mobile_customer!(phone: "+7904#{format('%07d', rand(10_000_000))}", email: "b-#{SecureRandom.hex(3)}@example.com")
+    other = create_mobile_customer!(phone: "+7904#{format('%07d', rand(10_000_000))}", email: "b-#{SecureRandom.hex(3)}@example.com", phone_verified: true)
     assert Payments::GrowthPromo.eligible?(
       tenant: @tenant_b,
       customer: other,

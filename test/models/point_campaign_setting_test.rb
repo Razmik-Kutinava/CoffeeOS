@@ -72,4 +72,17 @@ class PointCampaignSettingTest < ActiveSupport::TestCase
     assert_equal 2, CardBindingAttempt.growth_count_for_point(@tenant.id)
     assert_equal 1, CardBindingAttempt.growth_count_for_point(@other.id)
   end
+
+  test "growth_count_for_point ignores legacy saved_without_promo / backfill_pre_promo rows" do
+    CardBindingAttempt.record!(
+      method_type: "card", phone: "+79001110005", point_id: @tenant.id, is_growth_event: true
+    )
+    %w[saved_without_promo backfill_pre_promo].each do |source|
+      CardBindingAttempt.record!(
+        method_type: "card", phone: "+79001110006", point_id: @tenant.id, is_growth_event: true, source: source
+      )
+    end
+
+    assert_equal 1, CardBindingAttempt.growth_count_for_point(@tenant.id)
+  end
 end

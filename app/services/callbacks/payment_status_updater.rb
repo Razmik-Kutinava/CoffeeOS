@@ -50,6 +50,7 @@ module Callbacks
           )
         end
 
+        consume_growth_promo! if !downgrade_from_terminal && old_status != "succeeded"
         accept_order_if_paid!
         fail_order_if_rejected!
       end
@@ -102,6 +103,18 @@ module Callbacks
       Barista::OrderBoardBroadcaster.call(order: order, old_status: "pending_payment")
       # Quick Repeat: кэш «повторить» обновляется после COMMIT (Патч 1 — delete внутри txn давал stale false)
       Shop::CustomerFrequentProductsService.mark_order_active_after_commit!(order: order)
+    end
+
+    # Сбой журнала промо не откатывает оплату (savepoint).
+    def consume_growth_promo!
+      return unless @payment.status == "succeeded"
+
+      ActiveRecord::Base.transaction(requires_new: true) do
+        Payments::GrowthPromo.consume_on_success!(payment: @payment)
+      end
+    rescue StandardError => e
+      Rails.logger.error("[PaymentStatusUpdater] growth promo consume failed: #{e.class}: #{e.message}")
+      Rails.error.report(e, handled: true, context: { payment_id: @payment.id })
     end
 
     def deduct_inventory_if_needed!

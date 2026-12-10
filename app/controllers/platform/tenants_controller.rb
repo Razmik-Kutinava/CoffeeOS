@@ -186,7 +186,9 @@ module Platform
         return Platform::PointCampaignSettingsSync.call(
           tenant: @tenant,
           enabled: false,
-          threshold: setting.threshold
+          threshold: setting.threshold,
+          actor: current_user,
+          request_id: request.request_id
         )
       end
 
@@ -196,7 +198,9 @@ module Platform
       Platform::PointCampaignSettingsSync.call(
         tenant: @tenant,
         enabled: raw[:card_binding_promo_enabled],
-        threshold: raw[:card_binding_promo_threshold]
+        threshold: raw[:card_binding_promo_threshold],
+        actor: current_user,
+        request_id: request.request_id
       )
     end
 

@@ -64,6 +64,7 @@ module Shop
       save_card = ActiveModel::Type::Boolean.new.cast(params.fetch(:save_card, false))
       save_sbp = ActiveModel::Type::Boolean.new.cast(params.fetch(:save_sbp_account, false))
       bind_requested = save_card || save_sbp
+      base_discount = discount
       priced = Payments::GrowthPromo.price!(
         subtotal: subtotal,
         discount: discount,
@@ -91,6 +92,13 @@ module Shop
             discount: discount,
             total: total
           )
+
+          if growth_intent && !Payments::GrowthPromo.reserve!(customer: customer, order: order)
+            growth_intent = false
+            discount = base_discount
+            total = priced[:cart_total_before]
+            order.update!(discount_amount: discount, final_amount: total)
+          end
 
         product_ids = cart_data[:items].map { |line| line[:product_id] }.uniq
         products_by_id = Product.where(id: product_ids).index_by(&:id)
@@ -275,6 +283,7 @@ module Shop
 
       order.update!(status: :cancelled)
       payment.update!(status: :failed) if payment.pending?
+      Payments::GrowthPromo.release!(order)
       Shop::PendingOrderSession.clear!(@session, @tenant.id)
     rescue ActiveRecord::RecordInvalid => e
       Rails.logger.error("[Shop::OrderCreator] void_pending_online_order failed: #{e.message}")

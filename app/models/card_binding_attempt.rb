@@ -4,13 +4,19 @@
 class CardBindingAttempt < ApplicationRecord
   METHOD_TYPES = %w[card sbp].freeze
   RETENTION = 90.days
-  GROWTH_RETENTION = 2.years
+  # Legacy TASK_102: «сохранено без промо» — не считается использованным промо.
+  NON_PROMO_GROWTH_SOURCES = %w[saved_without_promo backfill_pre_promo].freeze
 
   validates :method_type, inclusion: { in: METHOD_TYPES }
   validates :result, presence: true
 
+  scope :promo_used, -> {
+    where(is_growth_event: true).where("source IS NULL OR source NOT IN (?)", NON_PROMO_GROWTH_SOURCES)
+  }
+
+  # Digest от канона +7XXXXXXXXXX: «8 (999) …», «+7 999 …» дают один ключ.
   def self.phone_digest_for(phone)
-    raw = phone.to_s.gsub(/\D/, "")
+    raw = normalized_phone_digits(phone)
     return if raw.blank?
 
     OpenSSL::HMAC.hexdigest(
@@ -18,6 +24,12 @@ class CardBindingAttempt < ApplicationRecord
       Payments::SavedCardStore.card_hash_pepper,
       "card_binding_attempts.phone.v1:#{raw}"
     )
+  end
+
+  def self.normalized_phone_digits(phone)
+    Shop::PhoneNormalizer.normalize!(phone).delete("+")
+  rescue Shop::PhoneNormalizer::Error
+    phone.to_s.gsub(/\D/, "")
   end
 
   def self.record!(attrs)
@@ -40,37 +52,23 @@ class CardBindingAttempt < ApplicationRecord
     )
   end
 
-  # TASK_102: право на промо уже покрыто журналом по каждому известному идентификатору.
-  def self.growth_covered?(phone_digest:, method_hash:)
-    growth = where(is_growth_event: true)
-    (method_hash.blank? || growth.where(method_hash: method_hash.to_s).exists?) &&
-      (phone_digest.blank? || growth.where(phone_digest: phone_digest).exists?)
+  # account_id покрывает legacy-записи без phone_digest (гость без телефона на момент промо).
+  def self.promo_used_for?(phone_digest:, account_id:)
+    return true if phone_digest.present? && promo_used.where(phone_digest: phone_digest).exists?
+    return true if account_id.present? && promo_used.where(account_id: account_id).exists?
+
+    false
   end
 
-  def self.growth_used_for_phone?(phone)
-    digest = phone_digest_for(phone)
-    return false if digest.blank?
-
-    where(is_growth_event: true, phone_digest: digest).exists?
-  end
-
-  def self.growth_used_for_method_hash?(method_hash)
-    return false if method_hash.blank?
-
-    where(is_growth_event: true, method_hash: method_hash.to_s).exists?
-  end
-
-  # #76: MVP-счётчик точки — все method_type (card+SBP), только is_growth_event.
+  # #76: счётчик точки — все method_type (card+SBP), только реально выданные промо.
   def self.growth_count_for_point(point_id)
     return 0 if point_id.blank?
 
-    where(point_id: point_id, is_growth_event: true).count
+    promo_used.where(point_id: point_id).count
   end
 
-  # PII retention: обычные попытки — 90д; growth — 2г (только digest/hash).
+  # PII retention: обычные попытки — 90д. Записи о промо не удаляются (право — навсегда).
   def self.purge_expired!
-    deleted = where(is_growth_event: false).where("created_at < ?", RETENTION.ago).delete_all
-    deleted += where(is_growth_event: true).where("created_at < ?", GROWTH_RETENTION.ago).delete_all
-    deleted
+    where(is_growth_event: false).where("created_at < ?", RETENTION.ago).delete_all
   end
 end

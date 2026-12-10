@@ -9,7 +9,7 @@ module Subscriptions
 
     setup do
       @tenant = create_tenant!
-      @customer = create_mobile_customer!(email: "ops-#{SecureRandom.hex(4)}@example.com")
+      @customer = create_mobile_customer!(email: "ops-#{SecureRandom.hex(4)}@example.com", phone_verified: true)
       SubscriptionOfferSetting.create!(
         point_id: @tenant.id,
         enabled: true,
@@ -76,9 +76,9 @@ module Subscriptions
 
     test "GrowthPromo exhausted no longer blocks banner" do
       enable_growth_promo!
-      Payments::GrowthPromo.mark_used!(
-        phone: @customer.phone, method_hash: "hash-95-ops", method_type: "card",
-        customer_id: @customer.id, tenant_id: @tenant.id
+      CardBindingAttempt.record!(
+        method_type: "card", phone: @customer.phone, account_id: @customer.id,
+        point_id: @tenant.id, is_growth_event: true
       )
       assert_equal true, service.call[:should_show_banner]
     end

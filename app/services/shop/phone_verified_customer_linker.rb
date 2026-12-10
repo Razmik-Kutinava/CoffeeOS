@@ -5,14 +5,16 @@ module Shop
   class PhoneVerifiedCustomerLinker
     class Error < StandardError; end
 
-    def self.link!(session:, tenant_id:, phone:)
-      new(session: session, tenant_id: tenant_id, phone: phone).link!
+    def self.link!(session:, tenant_id:, phone:, via:)
+      new(session: session, tenant_id: tenant_id, phone: phone, via: via).link!
     end
 
-    def initialize(session:, tenant_id:, phone:)
+    # via: callcheck | sms — способ, которым номер подтверждён в этом запросе.
+    def initialize(session:, tenant_id:, phone:, via:)
       @session = session
       @tenant_id = tenant_id
       @phone = PhoneNormalizer.normalize!(phone)
+      @via = via.to_s
     end
 
     def link!
@@ -34,7 +36,7 @@ module Shop
       action = "create" if customer.new_record?
 
       customer.phone = @phone
-      customer.phone_verified = true
+      customer.mark_phone_verified!(via: @via)
       customer.first_name = "Гость" if customer.first_name.blank?
       customer.is_active = true
       customer.save!

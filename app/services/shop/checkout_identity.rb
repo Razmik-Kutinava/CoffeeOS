@@ -47,7 +47,7 @@ module Shop
       customer.email_verified = true
       if session_customer&.phone_verified && session_customer.phone.present?
         customer.phone = session_customer.phone if customer.phone.blank?
-        customer.phone_verified = true if customer.phone == session_customer.phone
+        customer.copy_phone_verification_from(session_customer) if customer.phone == session_customer.phone
       end
       apply_name!(customer)
       customer.is_active = true

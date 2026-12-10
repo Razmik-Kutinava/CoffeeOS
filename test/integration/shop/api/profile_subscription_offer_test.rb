@@ -10,7 +10,7 @@ class Shop::Api::ProfileSubscriptionOfferTest < ActionDispatch::IntegrationTest
   setup do
     @tenant = create_tenant!
     @email = "offer-#{SecureRandom.hex(4)}@example.com"
-    @customer = create_mobile_customer!(email: @email)
+    @customer = create_mobile_customer!(email: @email, phone_verified: true)
     @settings = SubscriptionOfferSetting.create!(
       point_id: @tenant.id,
       enabled: true,
@@ -125,12 +125,9 @@ class Shop::Api::ProfileSubscriptionOfferTest < ActionDispatch::IntegrationTest
       final_amount: 50
     )
     @customer.update!(pwa_installed_at: Time.current)
-    Payments::GrowthPromo.mark_used!(
-      phone: @customer.phone,
-      method_hash: "hash-77-profile-promo",
-      method_type: "card",
-      customer_id: @customer.id,
-      tenant_id: @tenant.id
+    CardBindingAttempt.record!(
+      method_type: "card", phone: @customer.phone, account_id: @customer.id,
+      point_id: @tenant.id, is_growth_event: true
     )
     refute Payments::GrowthPromo.available?(@customer, @tenant)
 

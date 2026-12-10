@@ -159,4 +159,44 @@ class Shop::CustomerProfileMergerTest < ActiveSupport::TestCase
 
     assert_equal mine, survivor.reload.receipt_email
   end
+
+  test "link_phone! records phone_verified_via=sms" do
+    survivor = MobileCustomer.create!(email: @email, first_name: "S", is_active: true, email_verified: true)
+
+    Shop::CustomerProfileMerger.link_phone!(survivor: survivor, phone: @phone)
+
+    survivor.reload
+    assert survivor.phone_verified?
+    assert_equal "sms", survivor.phone_verified_via
+    assert survivor.phone_verified_at.present?
+  end
+
+  test "merge carries donor phone verification source; donor cleared" do
+    verified_at = 2.days.ago.change(usec: 0)
+    survivor = MobileCustomer.create!(email: @email, first_name: "S", is_active: true, email_verified: true)
+    donor = MobileCustomer.create!(phone: @phone, first_name: "D", is_active: true, phone_verified: true,
+                                   phone_verified_at: verified_at, phone_verified_via: "callcheck")
+
+    Shop::CustomerProfileMerger.merge!(survivor: survivor, donor: donor)
+
+    survivor.reload
+    assert_equal @phone, survivor.phone
+    assert_equal "callcheck", survivor.phone_verified_via
+    assert_equal verified_at, survivor.phone_verified_at
+    donor.reload
+    assert_nil donor.phone_verified_via
+    assert_nil donor.phone_verified_at
+  end
+
+  test "legacy verified donor without source keeps NULL source on survivor" do
+    survivor = MobileCustomer.create!(email: @email, first_name: "S", is_active: true, email_verified: true)
+    donor = MobileCustomer.create!(phone: @phone, first_name: "D", is_active: true, phone_verified: true)
+
+    Shop::CustomerProfileMerger.merge!(survivor: survivor, donor: donor)
+
+    survivor.reload
+    assert survivor.phone_verified?
+    assert_nil survivor.phone_verified_via
+    assert_nil survivor.phone_verified_at
+  end
 end

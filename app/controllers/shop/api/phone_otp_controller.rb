@@ -43,7 +43,8 @@ module Shop
         customer_id = Shop::PhoneVerifiedCustomerLinker.link!(
           session: session,
           tenant_id: @shop_tenant.id,
-          phone: phone
+          phone: phone,
+          via: "callcheck"
         )
         Payments::BindingStepUp.unlock_after_verified_step_up!(
           session,
@@ -99,7 +100,8 @@ module Shop
         customer_id = Shop::PhoneVerifiedCustomerLinker.link!(
           session: session,
           tenant_id: @shop_tenant.id,
-          phone: phone
+          phone: phone,
+          via: "sms"
         )
         Payments::BindingStepUp.unlock_after_verified_step_up!(
           session,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -268,6 +268,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.index ["tenant_id"], name: "index_fiscal_receipts_on_tenant_id"
   end
 
+  create_table "growth_promo_claims", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.uuid "customer_id", null: false
+    t.datetime "expires_at"
+    t.uuid "order_id", null: false
+    t.uuid "payment_id"
+    t.string "phone_digest", limit: 64, null: false
+    t.uuid "point_id"
+    t.string "status", limit: 16, default: "reserved", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "idx_growth_promo_claims_order_id"
+    t.index ["phone_digest"], name: "idx_growth_promo_claims_phone_digest", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['reserved'::character varying, 'consumed'::character varying]::text[])", name: "chk_growth_promo_claims_status"
+  end
+
   create_table "ingredient_tenant_stocks", id: :uuid, default: -> { "gen_random_uuid()" }, comment: "Остатки ингредиентов по точкам", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.uuid "ingredient_id", null: false
@@ -442,6 +458,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.string "phone", limit: 20
     t.string "phone_status", limit: 32, default: "unknown", null: false
     t.boolean "phone_verified", default: false, null: false
+    t.datetime "phone_verified_at"
+    t.string "phone_verified_via", limit: 16
     t.boolean "push_enabled", default: false, null: false
     t.datetime "push_enabled_at"
     t.string "push_token", limit: 255
@@ -453,6 +471,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.index ["is_active"], name: "index_mobile_customers_on_is_active"
     t.index ["phone"], name: "index_mobile_customers_on_phone", unique: true
     t.index ["telegram_chat_id"], name: "idx_mobile_customers_telegram_chat_id", unique: true, where: "(telegram_chat_id IS NOT NULL)"
+    t.check_constraint "phone_verified_via IS NULL OR (phone_verified_via::text = ANY (ARRAY['callcheck'::character varying, 'sms'::character varying]::text[]))", name: "chk_mobile_customers_phone_verified_via"
   end
 
   create_table "mobile_otp_codes", id: :uuid, default: -> { "gen_random_uuid()" }, comment: "OTP коды для авторизации в мобильном приложении", force: :cascade do |t|

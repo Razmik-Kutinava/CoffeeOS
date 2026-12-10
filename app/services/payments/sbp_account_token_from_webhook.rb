@@ -19,24 +19,11 @@ module Payments
       return if customer_id.blank?
 
       result = @autopay.get_add_account_qr_state(request_key: request_key)
-      stored = SbpAccountTokenStore.persist!(
+      SbpAccountTokenStore.persist!(
         customer_id: customer_id,
         account_token: result[:account_token],
         request_key: request_key
       )
-      return if stored == SbpAccountTokenStore::BLOCKED
-
-      GrowthPromo.consume_from_payment!(
-        payment: payment,
-        method_hash: stored.method_hash,
-        method_type: "sbp"
-      )
-      GrowthPromo.cover_saved_method!(
-        customer: payment.order&.customer,
-        method_hash: stored.method_hash,
-        method_type: "sbp"
-      )
-      stored
     end
 
     private

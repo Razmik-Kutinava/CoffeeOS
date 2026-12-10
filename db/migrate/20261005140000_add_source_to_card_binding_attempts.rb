@@ -1,13 +1,9 @@
 # frozen_string_literal: true
 
-# TASK_102 / #75 Патч 1: происхождение growth-записи журнала + backfill legacy карт/СБП.
-# Backfill повторяем вручную: bin/rails growth_ledger:backfill:apply (идемпотентно).
+# TASK_102 / #75 Патч 1: происхождение growth-записи журнала.
 class AddSourceToCardBindingAttempts < ActiveRecord::Migration[8.0]
   def up
     add_column :card_binding_attempts, :source, :string, limit: 32
-
-    CardBindingAttempt.reset_column_information
-    Payments::GrowthLedgerBackfill.run!
   end
 
   def down

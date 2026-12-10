@@ -36,7 +36,10 @@ class Shop::Api::PhoneOtpTest < ActionDispatch::IntegrationTest
     done = response.parsed_body
     assert_equal true, done["confirmed"]
     assert done["refresh_token"].present?
-    assert MobileCustomer.exists?(phone: "+79009876543")
+    customer = MobileCustomer.find_by!(phone: "+79009876543")
+    assert customer.phone_verified?
+    assert_equal "callcheck", customer.phone_verified_via
+    assert customer.phone_verified_at.present?
   end
 
   test "send_sms verify_sms happy path" do
@@ -56,6 +59,9 @@ class Shop::Api::PhoneOtpTest < ActionDispatch::IntegrationTest
     assert_response :success, response.body
     assert_equal true, response.parsed_body["verified"]
     assert response.parsed_body["refresh_token"].present?
+    customer = MobileCustomer.find_by!(phone: @phone)
+    assert_equal "sms", customer.phone_verified_via
+    assert customer.phone_verified_at.present?
   end
 
   test "verify_sms wrong code is 422" do

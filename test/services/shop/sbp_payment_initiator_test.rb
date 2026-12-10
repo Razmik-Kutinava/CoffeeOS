@@ -37,6 +37,36 @@ class Shop::SbpPaymentInitiatorTest < ActiveSupport::TestCase
     end
   end
 
+  def run_live_sbp_with_promo!(save_sbp_account:)
+    ENV["SHOP_SIMULATE_PAYMENT"] = "0"
+    PointCampaignSetting.create!(
+      point_id: @tenant.id, campaign_type: PointCampaignSetting::CAMPAIGN_CARD_BINDING_PROMO,
+      enabled: true, threshold: 1000, counter: 0, config: { "promo_amount_rub" => 11 }
+    )
+    customer = create_mobile_customer!(phone: "+7900#{rand(1_000_000..9_999_999)}", email: nil, phone_verified: true)
+    order = build_pending_order!
+    order.update_columns(customer_id: customer.id)
+
+    captured = {}
+    adapter = Payments::TbankAdapter.new
+    adapter.define_singleton_method(:init_payment) do |**kwargs|
+      captured.merge!(kwargs)
+      { payment_url: "https://pay.tbank.ru/unused", provider_payment_id: "pay-sbp-promo" }
+    end
+    qr = Object.new
+    qr.define_singleton_method(:call!) do |payment_id:, adapter: nil|
+      { payment_url: "https://qr.nspk.ru/AS1PROMO", data: "https://qr.nspk.ru/AS1PROMO" }
+    end
+
+    Shop::SbpPaymentInitiator.new(tenant: @tenant, adapter: adapter, qr_fetcher: qr).call!(
+      order_id: order.id,
+      return_base_url: "https://example.com",
+      notification_url: "https://example.com/callbacks/tbank",
+      save_sbp_account: save_sbp_account
+    )
+    [ Order.includes(:payments).find(order.id), customer, captured ]
+  end
+
   def build_pending_order!
     order = Order.create!(
       tenant_id: @tenant.id,
@@ -199,6 +229,25 @@ class Shop::SbpPaymentInitiatorTest < ActiveSupport::TestCase
 
     assert_equal "both@example.com", captured_init[:receipt]["Email"]
     refute captured_init[:receipt].key?("Phone")
+  end
+
+  test "growth promo: SBP with save_sbp_account gets promo price and reservation" do
+    order, customer, captured = run_live_sbp_with_promo!(save_sbp_account: true)
+
+    assert_equal 11.to_d, order.final_amount
+    assert_equal 11.to_d, order.payments.first.amount
+    assert ActiveModel::Type::Boolean.new.cast(order.payments.first.provider_data["growth_promo_intent"])
+    assert captured[:recurrent], "Init с отметкой — recurrent для привязки СБП"
+    assert_equal order.id, GrowthPromoClaim.find_by!(customer_id: customer.id).order_id
+  end
+
+  test "growth promo: SBP without save_sbp_account keeps regular price, no reservation" do
+    order, customer, = run_live_sbp_with_promo!(save_sbp_account: false)
+
+    assert_equal 200.to_d, order.final_amount
+    assert_equal 200.to_d, order.payments.first.amount
+    refute ActiveModel::Type::Boolean.new.cast(order.payments.first.provider_data&.dig("growth_promo_intent"))
+    refute GrowthPromoClaim.exists?(customer_id: customer.id)
   end
 
   test "call! raises Error when order is missing" do

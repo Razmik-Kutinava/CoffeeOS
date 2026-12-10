@@ -45,9 +45,11 @@ class CardBindingAttemptPrivacyTest < ActiveSupport::TestCase
       point_id: @tenant.id
     )
 
+    growth.update_columns(created_at: 5.years.ago)
+
     deleted = CardBindingAttempt.purge_expired!
     assert deleted >= 1
     refute CardBindingAttempt.exists?(id: old.id)
-    assert CardBindingAttempt.exists?(id: growth.id)
+    assert CardBindingAttempt.exists?(id: growth.id), "записи о промо не удаляются (право — навсегда)"
   end
 end
