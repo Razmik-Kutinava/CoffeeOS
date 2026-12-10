@@ -9,7 +9,7 @@
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |
-| CI: Ruby 3.4.8 vs ubuntu-latest (2026-10-28) | 🟡 | сейчас `ubuntu-24.04`; долг — Ruby 3.4.12 + вернуть `ubuntu-latest` |
+| CI: `ubuntu-24.04` вместо `ubuntu-latest` (2026-10-28) | 🟡 | Ruby → **3.4.13** (2026-12-10, CVE-2026-132825 RCE, brakeman 8.1.1); долг — вернуть `ubuntu-latest` |
 | Telegram-алерты не уходят | 🟡 | нет `TELEGRAM_CHAT_ID` на Fly |
 | Шапка витрины выше отступа контента (TASK_107) | 🟡 | фиксированный `pt-[4.5rem]` vs растущая шапка · [MEASURE](milestones/veha_2/artifacts/shop_header_profile_id/MEASURE.md) |
 | `payment_error_matrix_test.mjs` / Node 22 `navigator.onLine` | 🟡 | фикс теста через `Object.defineProperty`; продукт OK в браузере |
