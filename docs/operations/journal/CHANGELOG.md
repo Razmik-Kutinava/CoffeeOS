@@ -21,6 +21,8 @@
 - Автоотмена: отдельный `Payments::PendingPaymentExpireJob` (каждые 10 мин) — выключен (`SHOP_PENDING_PAYMENT_EXPIRE=0`), dry-run по умолчанию (`SHOP_PENDING_PAYMENT_EXPIRE_DRY_RUN=1`); GetState перед отменой, Cancel для NEW/FORM_SHOWED/3DS_CHECKING… — soft. `StuckPaymentsCheckJob` — только алерты.
 - Bugbot (3 medium) исправлены: GetState перед Cancel истёкшего pid при повторном Init (оплачен/нет ответа → заказ не трогаем); pid без `PaymentURL` (от СБП) → новый Init для формы банка; автоотмена учитывает `redirect_due_at`, а не только `created_at`. Security-review: medium+ нет.
 - Тесты: зона 1563 runs / 2 fail → 1 статический тест обновлён под `bankForm`, 1 известный флак UserCards (зелёный изолированно, тот же seed). JS оплаты: падения = baseline HEAD (42/11). `vite:build` OK.
+- CI-блокеры вне задачи: Brakeman 8.1.1 → Ruby **3.4.13** (CVE-2026-132825 RCE; `.ruby-version` + Dockerfile); bundler-audit → puma 8.2.0, rack 3.2.9, addressable 2.10, image_processing 2.3 (+`ruby-vips` require: false), msgpack, net-ssh, websocket-*. Полный `rails test` 2469/0.
+- 🚀 CI green [48497726778](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48497726778) · deploy GHA [48498351882](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48498351882) image `deployment-01M9FEMG…` · Point A smoke + бандл + Sentry 0 новых · [MCP_RESULT](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md). 👤 live карта + включить автоотмену в dry-run.
 
 ## 2026-11 (архив при ctx-trim)
 

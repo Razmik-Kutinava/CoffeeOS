@@ -8,7 +8,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · commit + push `develop` · Local PASS · bugbot/security PASS · [todo](todo.md) | CI → 👤 апрув deploy → Point A live card (save_card вкл/выкл) → автоотмена: ON в dry-run, логи, потом DRY_RUN=0 |
+| **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · на проде `dbeed11b` · CI green · deploy `01M9FEMG…` · Point A smoke/бандл/Sentry PASS · Ruby 3.4.13 + gems CVE · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) · [todo](todo.md) | 👤 live карта (save_card вкл/выкл, FailURL) · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (dry-run) → логи → DRY_RUN=0 |
 | **#73 ОФД G5 probe** (2026-11-13) · Local G1–G4 PASS · prod `FiscalReceipt=0` · endpoint OK · UI chunk OK · [MCP](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md) · [todo](todo.md) | 👤 1 live pay Point A → RECEIPT → чек в ЛК |
 | **🚀 SMS «Готов!» на прод** (2026-11-10) · `ccd04d32` · CI/deploy PASS · live SMS 👤 | 👤 заказ → Готово → SMS + X |
 | **Сверка #75/#76** · запушено с SMS · [todo](todo.md) | — |

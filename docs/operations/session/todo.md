@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | код + Local PASS · bugbot/security PASS · commit + push · **ждёт CI → апрув deploy → Point A** |
+| **Статус** | 🚀 на проде (`dbeed11b`, image `01M9FEMG…`) · Point A smoke PASS · **ждёт 👤 live карта + автоотмена dry-run** |
 | **Основание** | план одобрен заказчиком с 6 поправками (2026-12) |
 
 ## Файлы
@@ -31,9 +31,9 @@
 - [x] JS `shop_card_bank_pay` 7/0 · `sbp_waiting_screen_transition` 13/0 · прочие падения = baseline HEAD
 - [x] `npm run vite:build`
 - [x] bugbot (3 medium → fixed + тесты) · security-review (medium+ нет)
-- [ ] CI green
-- [ ] 👤 апрув deploy
-- [ ] Point A: новая карта с «Сохранить карту» и без · FailURL · повторный клик · возврат из банка
+- [x] CI green [48497726778](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48497726778) (после Ruby 3.4.13 + gems CVE)
+- [x] Deploy [48498351882](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48498351882) · Point A `/up` `/shop` 200 · бандл · Sentry 0 новых
+- [ ] 👤 Point A live: новая карта с «Сохранить карту» и без · FailURL · повторный клик · возврат из банка
 - [ ] Fly: `SHOP_PENDING_PAYMENT_EXPIRE=1`, DRY_RUN=1 → логи `[PendingPaymentExpirer]` → потом DRY_RUN=0
 
 ## Предыдущая задача
