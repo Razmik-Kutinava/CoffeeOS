@@ -47,7 +47,7 @@ gem "rails-html-sanitizer", ">= 1.7.2"
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", ">= 2.0.3"
 # image_processing 2.x больше не тянет vips — Active Storage (variant_processor :vips) нужен явно.
-gem "ruby-vips"
+gem "ruby-vips", require: false
 
 # Rate limiting для API (TASK_93-I: RedisCacheStore needs redis client)
 gem "rack-attack"
