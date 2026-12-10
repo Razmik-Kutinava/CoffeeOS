@@ -59,6 +59,7 @@
   import { paymentMethodLoadErrorMessage } from "../lib/paymentMethodI18n.js"
   import { clearSubscriptionOfferCtaCache } from "../lib/subscriptionOfferCta.js"
   import { initSbpPayment, beginSbpBankRedirect } from "../lib/shopSbpPay.js"
+  import { beginCardBankRedirect } from "../lib/shopCardBankPay.js"
   import {
     chargeSbpAutopay,
     createSbpAutopayFsm,
@@ -110,6 +111,8 @@
   let promoAmountRub = $state(11)
   let cartTotalRub = $state(0)
   let newCardState = $state(createNewCardFormState())
+  /** SHOP_NEW_CARD_BANK_FORM (из /config); default true — форма банка. */
+  let newCardBankForm = $state(true)
   let payFsmState = $state(PAY_FSM.DEFAULT)
   let showThreeDsOverlay = $state(false)
   let threeDsAborted = $state(false)
@@ -136,7 +139,9 @@
         ? true
         : selectionMode === "saved_card"
           ? !!selectedCardId
-          : isNewCardPayEnabled(newCardState))
+          : newCardBankForm
+            ? true
+            : isNewCardPayEnabled(newCardState))
   )
   /** Место под peek-шторку заказа; при оплате — полный stacked stack. */
   const checkoutPadClass = $derived(paymentSheetOpen ? "pb-[92vh]" : "pb-[32vh]")
@@ -181,6 +186,14 @@
       .catch(() => {})
 
     ensureCheckoutCartPeek().catch(() => {})
+
+    api("/config")
+      .then((cfg) => {
+        if (cfg && Object.prototype.hasOwnProperty.call(cfg, "new_card_bank_form")) {
+          newCardBankForm = !!cfg.new_card_bank_form
+        }
+      })
+      .catch(() => {})
 
     const onCheckoutPay = () => {
       openPaymentSheet()
@@ -639,6 +652,34 @@
         return
       }
 
+      if (selectionMode === "new_card" && newCardBankForm) {
+        const orderRes = await withMinLoaderMs(MIN_LOADER_MS, async () => {
+          payFsmState = PAY_FSM.CONNECTING
+          const payload = await apiWithPayTimeout(api, "/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              name,
+              email: email.trim().toLowerCase(),
+              payment_method: "card",
+              save_card: wantedSave
+            })
+          })
+          payFsmState = PAY_FSM.PROCESSING
+          return payload
+        })
+        saveGuestOrderSession(orderRes.order_id, orderRes.reconnect_token)
+        const paymentUrl = orderRes.payment_url
+        if (!paymentUrl) {
+          throw new Error("Не получена ссылка на оплату картой")
+        }
+        beginCardBankRedirect({
+          orderId: orderRes.order_id,
+          paymentUrl,
+          navigate: push
+        })
+        return
+      }
+
       const res = await withMinLoaderMs(MIN_LOADER_MS, async () => {
         payFsmState = PAY_FSM.CONNECTING
         let payload
@@ -813,6 +854,7 @@
     canPay={sheetCanPay}
     fsmState={payFsmState}
     bind:newCardState
+    {newCardBankForm}
     onClose={() => {
       if (isPayFsmClickable(payFsmState)) closePaymentSheet()
     }}

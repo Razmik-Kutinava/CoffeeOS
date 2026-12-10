@@ -1,29 +1,41 @@
-﻿# todo — #73 ОФД чек в ЛК (G5 live)
+﻿# todo — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | Local G1–G4 PASS · prod probe PARTIAL · **ждёт 1 live pay** |
-| **Основание** | владелец: fiscal notify / «Чеки Т-Бизнеса» подключено · Terminal `25424506` CODE BLACK |
+| **Статус** | код + Local PASS · bugbot/security PASS · commit + push · **ждёт CI → апрув deploy → Point A** |
+| **Основание** | план одобрен заказчиком с 6 поправками (2026-12) |
 
 ## Файлы
 
-- код #73 уже на проде (не меняли)
-- артефакт: `docs/operations/milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/`
-- GATES: `…/fiscal_receipts_personal_cabinet/GATES.md` G5
+- `app/frontend/lib/shopCardBankPay.js` · `Checkout.svelte` · `PaymentMethodsSheet.svelte` · `NewCardForm.svelte` · `PaymentResult.svelte`
+- `app/services/shop/order_creator.rb` · `payment_config.rb` · `payment_failure_journal.rb`
+- `app/services/payments/pending_payment_expirer.rb` · `app/jobs/payments/pending_payment_expire_job.rb` · `config/recurring.yml`
+- `app/controllers/payment_returns_controller.rb` · `callbacks/tbank_controller.rb` · `app/jobs/payments/tbank_callback_job.rb` · `saved_card_store.rb` · `tbank_adapter.rb`
+
+## Решения (поправки заказчика)
+
+1. PaymentURL: только https + `tbank.ru`/`tinkoff.ru`/`tcsbank.ru` по границе домена.
+2. `reconnect_token` из hash → sessionStorage (тот же ключ guest-сессии, не localStorage) + `history.replaceState`.
+3. Автоотмена — отдельный job: `SHOP_PENDING_PAYMENT_EXPIRE` (default 0), `SHOP_PENDING_PAYMENT_EXPIRE_DRY_RUN` (default 1). Stuck — только алерты.
+4. Смена «сохранить карту» между попытками — остаётся решение первого Init.
+5. FailURL — GetState перед отменой (сделано, не риск).
+6. Bind-only RebillId/CardId — после подписи и идемпотентности.
 
 ## Не ломать
 
-- payment webhook / Init Receipt (#72) / status-sheet `receiptView` / OrderReceipt poll контракт
+- СБП (pid без PaymentURL пересоздаётся только для карты через форму банка) · legacy FinishAuthorize при флаге 0 · webhook CONFIRMED → UserCards
 
 ## Проверка
 
-- [x] Local G1–G4 Rails 41/0
-- [x] JS OrderReceipt + fiscal poll 8/0
-- [x] Prod `/callbacks/tbank` → 401 invalid token
-- [x] Prod `FiscalReceipt` count = 0
-- [x] Prod OrderReceipt chunk содержит fiscal section
-- [ ] 👤 один оплаченный заказ Point A после ON → RECEIPT → чек в ЛК
+- [x] Rails зона shop/payments/controllers 1563 runs (статика обновлена, флак UserCards изолированно зелёный)
+- [x] JS `shop_card_bank_pay` 7/0 · `sbp_waiting_screen_transition` 13/0 · прочие падения = baseline HEAD
+- [x] `npm run vite:build`
+- [x] bugbot (3 medium → fixed + тесты) · security-review (medium+ нет)
+- [ ] CI green
+- [ ] 👤 апрув deploy
+- [ ] Point A: новая карта с «Сохранить карту» и без · FailURL · повторный клик · возврат из банка
+- [ ] Fly: `SHOP_PENDING_PAYMENT_EXPIRE=1`, DRY_RUN=1 → логи `[PendingPaymentExpirer]` → потом DRY_RUN=0
 
-## SBR
+## Предыдущая задача
 
-- не применимо (probe / ops-приёмка G5; код не трогали)
+- #73 ОФД G5: ждёт 1 live pay Point A → RECEIPT → чек в ЛК (можно совместить с Point A выше).

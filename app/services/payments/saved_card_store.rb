@@ -46,6 +46,9 @@ module Payments
     def call!
       return unless @payload["Status"].to_s.upcase == "CONFIRMED"
       return unless self.class.allowed_for?(@payment)
+      # Caller (job/sync) не должен подставлять CONFIRMED на unpaid; здесь страховка.
+      @payment.reload
+      return unless @payment.status.to_s == "succeeded"
 
       rebill_id = @payload["RebillId"].to_s.presence
       return if rebill_id.blank?

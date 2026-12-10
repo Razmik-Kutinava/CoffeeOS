@@ -11,7 +11,8 @@ module Shop
       guest_abandon: "Гость отменил оплату на витрине",
       bank_fail_return: "Возврат с банка без оплаты",
       bank_rejected: "Банк отклонил платёж",
-      gateway_init_failed: "Не удалось инициировать оплату"
+      gateway_init_failed: "Не удалось инициировать оплату",
+      pending_expired: "Просрочена форма оплаты (RedirectDueDate)"
     }.freeze
 
     class << self

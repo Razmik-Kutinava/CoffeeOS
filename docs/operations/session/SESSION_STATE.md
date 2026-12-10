@@ -2,12 +2,13 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-11-13 · **ctx_trim:** `2026-11-02`  
+**Дата:** 2026-12-10 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
-**Субагенты-батч:** last=never · tasks_since≥8 · `⚠️ Субагенты: пора` (не блокер)
+**Субагенты-батч:** last=card-bank-form 2026-12-10 · tasks_since=0 (bugbot 3 medium → fixed · security medium+ нет)
 
 | Сейчас | Дальше |
 |--------|--------|
+| **Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · commit + push `develop` · Local PASS · bugbot/security PASS · [todo](todo.md) | CI → 👤 апрув deploy → Point A live card (save_card вкл/выкл) → автоотмена: ON в dry-run, логи, потом DRY_RUN=0 |
 | **#73 ОФД G5 probe** (2026-11-13) · Local G1–G4 PASS · prod `FiscalReceipt=0` · endpoint OK · UI chunk OK · [MCP](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md) · [todo](todo.md) | 👤 1 live pay Point A → RECEIPT → чек в ЛК |
 | **🚀 SMS «Готов!» на прод** (2026-11-10) · `ccd04d32` · CI/deploy PASS · live SMS 👤 | 👤 заказ → Готово → SMS + X |
 | **Сверка #75/#76** · запушено с SMS · [todo](todo.md) | — |

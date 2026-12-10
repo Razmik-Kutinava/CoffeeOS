@@ -108,7 +108,11 @@ describe("PaymentResult — реакция смонтированного экр
     assert.ok(fn, "applyWaitingTransition missing")
     assert.match(fn[0], /prepareSuccessScreen\(\)/)
     assert.match(fn[0], /clearPendingOrder\(\)/)
-    assert.match(fn[0], /SBP_INCOMPLETE_MESSAGE/)
+    assert.match(fn[0], /incompleteMessage/)
+    assert.match(
+      RESULT_SRC,
+      /incompleteMessage = \$derived\(\s*isCardFlow \? CARD_INCOMPLETE_MESSAGE : SBP_INCOMPLETE_MESSAGE/
+    )
     assert.match(fn[0], /waitingForBank = false/)
   })
 

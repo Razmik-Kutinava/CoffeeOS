@@ -48,7 +48,7 @@ class Shop::PayStackKeyboardLayoutTest < ActionDispatch::IntegrationTest
   test "не тронуто: «Итого», NewCardForm, autocomplete карты" do
     pay = File.read(PAY)
     assert_includes pay, "labelOrderTotal()"
-    assert_includes pay, "<NewCardForm bind:state={newCardState} />"
+    assert_includes pay, "<NewCardForm bind:state={newCardState} bankForm={newCardBankForm} />"
     form = File.read(Rails.root.join("app/frontend/components/NewCardForm.svelte"))
     assert_includes form, 'autocomplete="cc-number"'
   end

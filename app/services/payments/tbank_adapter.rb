@@ -43,8 +43,9 @@ module Payments
     # Инициализирует платёж в Т-Банке.
     # recurrent + customer_key — привязка карты (RebillId в webhook).
     # receipt — опциональный объект 54-ФЗ (вложенный; в Token не входит).
+    # redirect_due_date — срок жизни формы (YYYY-MM-DDTHH:MM:SS±HH:MM); в Token входит.
     # Возвращает { payment_url:, provider_payment_id: }
-    def init_payment(order:, return_base_url:, notification_url:, customer_key: nil, recurrent: false, receipt: nil, pay_type: nil, data: nil)
+    def init_payment(order:, return_base_url:, notification_url:, customer_key: nil, recurrent: false, receipt: nil, pay_type: nil, data: nil, redirect_due_date: nil)
       if Payments::AmountLimits.below_minimum?(order.final_amount)
         raise Error, "Минимальная сумма оплаты — #{Payments::AmountLimits::MIN_CHARGE_RUB} ₽"
       end
@@ -63,6 +64,7 @@ module Payments
       payload["CustomerKey"] = customer_key.to_s if customer_key.present?
       payload["Recurrent"] = "Y" if recurrent
       payload["PayType"] = pay_type.to_s if pay_type.present?
+      payload["RedirectDueDate"] = redirect_due_date.to_s if redirect_due_date.present?
       payload["Receipt"] = receipt if receipt.present?
       payload["DATA"] = data if data.is_a?(Hash) && data.present?
       payload["Token"] = build_token(payload)

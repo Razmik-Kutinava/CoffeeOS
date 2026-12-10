@@ -19,6 +19,9 @@ production:
   stuck_payments_check:
     class: Payments::StuckPaymentsCheckJob
     schedule: every 15 minutes
+  pending_payment_expire:
+    class: Payments::PendingPaymentExpireJob
+    schedule: every 10 minutes
   channel_order_stats:
     class: Analytics::ChannelOrderStatsJob
     schedule: every 15 minutes

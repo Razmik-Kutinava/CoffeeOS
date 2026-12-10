@@ -21,6 +21,7 @@
     formatRubAmount
   } from "../lib/paymentMethodI18n.js"
   import { SBP_LOADING_LABEL } from "../lib/shopSbpPay.js"
+  import { CARD_LOADING_LABEL } from "../lib/shopCardBankPay.js"
   import { PAY_FSM, shouldLockPaymentMethods } from "../lib/shopPayFsm.js"
   import NewCardForm from "./NewCardForm.svelte"
   import CheckoutPayButton from "./CheckoutPayButton.svelte"
@@ -43,6 +44,8 @@
     canPay = false,
     fsmState = PAY_FSM.DEFAULT,
     newCardState = $bindable(undefined),
+    /** SHOP_NEW_CARD_BANK_FORM: без полей карты, редирект на PaymentURL. */
+    newCardBankForm = false,
     onClose = undefined,
     /** TASK_100: CTA too_many_attempts (action close) — закрыть шторку со сбросом ошибки */
     onTryLater = undefined,
@@ -69,7 +72,11 @@
         : null
   )
   const loadingPayLabel = $derived(
-    selectionMode === "sbp" || selectionMode === "sbp_account" ? SBP_LOADING_LABEL : null
+    selectionMode === "sbp" || selectionMode === "sbp_account"
+      ? SBP_LOADING_LABEL
+      : selectionMode === "new_card" && newCardBankForm
+        ? CARD_LOADING_LABEL
+        : null
   )
 
   function isCardSelected(card) {
@@ -227,7 +234,7 @@
 
       {#if selectionMode === "new_card" && newCardState}
         <div class="pm-new-card" data-testid="checkout-new-card-wrap">
-          <NewCardForm bind:state={newCardState} />
+          <NewCardForm bind:state={newCardState} bankForm={newCardBankForm} />
         </div>
         {#if promoEligible}
           <p class="pm-promo" data-testid="payment-promo-11rub-card">

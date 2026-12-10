@@ -9,15 +9,18 @@ class PaymentReturnsController < ApplicationController
   end
 
   def fail
-    record_shop_payment_fail_return!(params[:order_id])
-    redirect_to shop_payment_hash("fail", params[:order_id])
+    outcome = record_shop_payment_fail_return!(params[:order_id])
+    # Если банк уже AUTHORIZED/CONFIRMED — ведём на success, иначе SPA abandon отменит живой платёж.
+    status = outcome == :paid_at_bank ? "success" : "fail"
+    redirect_to shop_payment_hash(status, params[:order_id], bound: outcome == :paid_at_bank && card_binding?(params[:order_id]))
   end
 
   private
 
+  # @return [:paid_at_bank, :cancelled, :ignored]
   def record_shop_payment_fail_return!(order_id)
     order = Order.find_by(id: order_id)
-    return unless order&.pending_payment? && order.mobile?
+    return :ignored unless order&.mobile?
 
     unless Shop::GuestOrderReconnect.owned_by_session?(
       session,
@@ -28,10 +31,22 @@ class PaymentReturnsController < ApplicationController
         "[PaymentReturns] fail redirect ignored: order #{order_id} not owned by session " \
         "(ip=#{request.remote_ip})"
       )
-      return
+      return :ignored
     end
 
-    payment = order.payments.find_by(status: :pending) || order.payments.order(created_at: :desc).first
+    payment = order.payments.find_by(status: [ :pending, :processing ]) ||
+      order.payments.order(created_at: :desc).first
+
+    # Сверка с банком перед отменой: гость мог оплатить, но попасть на FailURL.
+    if payment_paid_at_bank?(payment)
+      Rails.logger.info(
+        "[PaymentReturns] fail URL but bank AUTHORIZED/CONFIRMED — skip cancel order=#{order.id}"
+      )
+      return :paid_at_bank
+    end
+
+    return :ignored unless order.pending_payment?
+
     Shop::PaymentFailureJournal.record!(
       order: order,
       payment: payment,
@@ -39,8 +54,26 @@ class PaymentReturnsController < ApplicationController
       source: :customer,
       details: { trigger: "tbank_fail_url" }
     )
+    :cancelled
   rescue StandardError => e
     Rails.logger.error("[PaymentReturns] fail journal error: #{e.class}: #{e.message}")
+    :ignored
+  end
+
+  def payment_paid_at_bank?(payment)
+    return false if payment.blank?
+    return true if payment.succeeded? || payment.order&.accepted?
+    return false if payment.provider_payment_id.blank?
+
+    Payments::TbankPaymentSync.new(payment: payment).sync!
+    payment.reload
+    order = payment.order&.reload
+    payment.succeeded? || payment.processing? || order&.accepted?
+  rescue StandardError => e
+    Rails.logger.warn(
+      "[PaymentReturns] GetState before fail-cancel failed payment=#{payment&.id}: #{e.class}: #{e.message}"
+    )
+    false
   end
 
   def shop_payment_hash(status, order_id, bound: false)

@@ -17,11 +17,13 @@
     state = $bindable(createNewCardFormState()),
     smsState = $bindable(createSmsPinPadState()),
     showSmsPinPad = false,
+    /** Форма банка (PaymentURL): только чекбокс save_card, без PAN/CVV. */
+    bankForm = false,
     onchange = undefined,
     onPay = undefined
   } = $props()
 
-  const cardReady = $derived(isPayEnabled(state))
+  const cardReady = $derived(bankForm ? true : isPayEnabled(state))
   const payEnabled = $derived(
     showSmsPinPad ? cardReady && isSmsCodeComplete(smsState) : cardReady
   )
@@ -53,62 +55,69 @@
   }
 </script>
 
-<div class="new-card-form" data-testid="shop-new-card-form" data-pay-enabled={payEnabled}>
-  <label class="field">
-    <span class="label">Номер карты</span>
-    <input
-      data-testid="shop-new-card-pan"
-      type="text"
-      inputmode="numeric"
-      autocomplete="cc-number"
-      maxlength="23"
-      placeholder="0000 0000 0000 0000"
-      value={state.pan_masked}
-      oninput={onPanInput}
-    />
-  </label>
-
-  <div class="row">
+<div
+  class="new-card-form"
+  data-testid="shop-new-card-form"
+  data-pay-enabled={payEnabled}
+  data-bank-form={bankForm ? "1" : "0"}
+>
+  {#if !bankForm}
     <label class="field">
-      <span class="label">ММ/ГГ</span>
+      <span class="label">Номер карты</span>
       <input
-        data-testid="shop-new-card-exp"
+        data-testid="shop-new-card-pan"
         type="text"
         inputmode="numeric"
-        autocomplete="cc-exp"
-        maxlength="5"
-        placeholder="ММ/ГГ"
-        value={state.exp_date}
-        oninput={onExpInput}
+        autocomplete="cc-number"
+        maxlength="23"
+        placeholder="0000 0000 0000 0000"
+        value={state.pan_masked}
+        oninput={onPanInput}
       />
     </label>
 
-    <label class="field">
-      <span class="label">CMC/CVV</span>
-      <input
-        data-testid="shop-new-card-cvv"
-        type="password"
-        inputmode="numeric"
-        autocomplete="cc-csc"
-        maxlength="4"
-        placeholder="CVV"
-        value={state.cvv}
-        oninput={onCvvInput}
-      />
-    </label>
-  </div>
+    <div class="row">
+      <label class="field">
+        <span class="label">ММ/ГГ</span>
+        <input
+          data-testid="shop-new-card-exp"
+          type="text"
+          inputmode="numeric"
+          autocomplete="cc-exp"
+          maxlength="5"
+          placeholder="ММ/ГГ"
+          value={state.exp_date}
+          oninput={onExpInput}
+        />
+      </label>
+
+      <label class="field">
+        <span class="label">CMC/CVV</span>
+        <input
+          data-testid="shop-new-card-cvv"
+          type="password"
+          inputmode="numeric"
+          autocomplete="cc-csc"
+          maxlength="4"
+          placeholder="CVV"
+          value={state.cvv}
+          oninput={onCvvInput}
+        />
+      </label>
+    </div>
+  {/if}
 
   <label class="toggle" data-testid="shop-new-card-save-toggle">
     <input type="checkbox" checked={state.save_card} onchange={onSaveToggle} />
     <span>
       Сохранить карту для быстрой оплаты
-      {#if showSmsPinPad}
+      {#if showSmsPinPad && !bankForm}
         <small>Это безопасно, данные зашифрованы</small>
       {/if}
     </span>
   </label>
 
-  {#if showSmsPinPad}
+  {#if showSmsPinPad && !bankForm}
     <SmsPinPad bind:state={smsState} />
     <button
       type="button"
@@ -117,7 +126,7 @@
       disabled={!payEnabled}
       onclick={handlePay}
     >Оплатить</button>
-  {:else}
+  {:else if !bankForm}
     <p class="pay-hint" hidden={!payEnabled} data-testid="shop-new-card-pay-ready">
       Готово к оплате
     </p>

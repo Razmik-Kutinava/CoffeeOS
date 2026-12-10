@@ -2,14 +2,27 @@
 
 ## Шапка
 
-**Текущий месяц:** `2026-11`  
+**Текущий месяц:** `2026-12` (ноябрь ниже, в архив — при `/ctx-trim`)  
 **Архив:** [`archive/README.md`](archive/README.md) — `CHANGELOG-2026-06.md` … `CHANGELOG-2026-08.md` · **`CHANGELOG-2026-09-early.md`** · **`CHANGELOG-2026-09.md`** (18–30) · **`CHANGELOG-2026-10.md`** (ctx-trim 2026-11-02)
 
 > Агент: **не читать** весь CHANGELOG на старте. Писать новую запись сверху текущего месяца.
 
 ---
 
-## Текущий месяц (2026-11)
+## Текущий месяц (2026-12)
+
+## 2026-12-10 — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
+
+- Новая карта: полный редирект на `PaymentURL` за флагом `SHOP_NEW_CARD_BANK_FORM` (default 1; 0 → FinishAuthorize). Хост проверяется строго: только https и `tbank.ru` / `tinkoff.ru` / `tcsbank.ru` по границе домена; тесты на `evil-tbank.ru`, `tbank.ru.evil.com`.
+- `RedirectDueDate` 30 мин (`SHOP_PAYMENT_REDIRECT_DUE_MINUTES`). Повторный клик отдаёт сохранённый URL; `save_card` первого Init не перезаписывается.
+- `reconnect_token` из hash → sessionStorage, затем `history.replaceState` убирает его из адреса.
+- FailURL: GetState перед отменой; если банк AUTHORIZED/CONFIRMED — редирект на success.
+- Webhook: отдельные уведомления с RebillId/CardId обрабатываются (bind-only) после проверки подписи и идемпотентности.
+- Автоотмена: отдельный `Payments::PendingPaymentExpireJob` (каждые 10 мин) — выключен (`SHOP_PENDING_PAYMENT_EXPIRE=0`), dry-run по умолчанию (`SHOP_PENDING_PAYMENT_EXPIRE_DRY_RUN=1`); GetState перед отменой, Cancel для NEW/FORM_SHOWED/3DS_CHECKING… — soft. `StuckPaymentsCheckJob` — только алерты.
+- Bugbot (3 medium) исправлены: GetState перед Cancel истёкшего pid при повторном Init (оплачен/нет ответа → заказ не трогаем); pid без `PaymentURL` (от СБП) → новый Init для формы банка; автоотмена учитывает `redirect_due_at`, а не только `created_at`. Security-review: medium+ нет.
+- Тесты: зона 1563 runs / 2 fail → 1 статический тест обновлён под `bankForm`, 1 известный флак UserCards (зелёный изолированно, тот же seed). JS оплаты: падения = baseline HEAD (42/11). `vite:build` OK.
+
+## 2026-11 (архив при ctx-trim)
 
 ## 2026-11-13 — #73 ОФД / G5 prod probe (без правок кода)
 

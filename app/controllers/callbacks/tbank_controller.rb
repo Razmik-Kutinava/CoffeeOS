@@ -45,8 +45,10 @@ module Callbacks
       end
 
       our_status = Payments::TbankAdapter.map_status(tbank_status)
+      # RebillId/CardId могут прийти отдельным уведомлением (не CONFIRMED) — не отбрасываем.
+      bind_payload = payload["RebillId"].to_s.present? || payload["CardId"].to_s.present?
 
-      unless our_status
+      unless our_status || bind_payload
         Rails.logger.info("[Tbank::Callback] Ignored status=#{tbank_status} for OrderId=#{payload['OrderId']}")
         return render plain: "OK", status: :ok
       end
@@ -115,7 +117,13 @@ module Callbacks
         return "tbank:callback:#{payment_id}:RECEIPT:#{fn}:#{fd}:#{fp}"
       end
 
-      "tbank:callback:#{payment_id}:#{status}"
+      # RebillId в ключе: повтор CONFIRMED без RebillId ≠ поздний CONFIRMED/bind с RebillId.
+      key = "tbank:callback:#{payment_id}:#{status}"
+      rebill = payload["RebillId"].to_s
+      key = "#{key}:rebill:#{rebill}" if rebill.present?
+      card_id = payload["CardId"].to_s
+      key = "#{key}:card:#{card_id}" if card_id.present? && rebill.blank?
+      key
     end
 
     # Atomic when store supports unless_exist (MemoryStore / Solid Cache / Redis).

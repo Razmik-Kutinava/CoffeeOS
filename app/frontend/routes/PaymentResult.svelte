@@ -2,7 +2,12 @@
   import { onMount } from "svelte"
   import { push } from "svelte-spa-router"
   import { api } from "../lib/api.js"
-  import { clearGuestOrderSession, reconnectGuestOrder, guestReconnectToken } from "../lib/shopGuestSession.js"
+  import {
+    clearGuestOrderSession,
+    reconnectGuestOrder,
+    guestReconnectToken,
+    saveGuestOrderSession
+  } from "../lib/shopGuestSession.js"
   import {
     loadGuestProfile,
     loadReceiptEmail,
@@ -20,12 +25,18 @@
     SBP_WAITING_FOR_BANK_MESSAGE,
     SBP_I_PAID_LABEL
   } from "../lib/shopSbpPay.js"
+  import {
+    CARD_INCOMPLETE_MESSAGE,
+    CARD_WAITING_FOR_BANK_MESSAGE,
+    CARD_I_PAID_LABEL
+  } from "../lib/shopCardBankPay.js"
   import OrderSuccessEmailBlock from "../components/OrderSuccessEmailBlock.svelte"
   import { submitOrderEmail, resolveReceiptEmailPrefill } from "../lib/emailCollection.js"
   import { clearSubscriptionOfferCtaCache } from "../lib/subscriptionOfferCta.js"
 
   let status = $state("fail")
   let orderId = $state("")
+  let payMethod = $state("") // card | sbp | ""
   let message = $state("")
   let err = $state(null)
   let loading = $state(true)
@@ -37,13 +48,45 @@
   let reconnectToken = $state("")
   let transitionRunning = false
 
+  const isCardFlow = $derived(payMethod === "card")
+  const waitingMessage = $derived(
+    isCardFlow ? CARD_WAITING_FOR_BANK_MESSAGE : SBP_WAITING_FOR_BANK_MESSAGE
+  )
+  const incompleteMessage = $derived(
+    isCardFlow ? CARD_INCOMPLETE_MESSAGE : SBP_INCOMPLETE_MESSAGE
+  )
+  const iPaidLabel = $derived(isCardFlow ? CARD_I_PAID_LABEL : SBP_I_PAID_LABEL)
+
+  /**
+   * reconnect_token из hash → LS, затем убрать из адреса (history.replaceState).
+   * @param {URLSearchParams} params
+   */
+  function captureReconnectTokenFromHash(params) {
+    const hashToken = String(params.get("reconnect_token") || "").trim()
+    if (hashToken) {
+      saveGuestOrderSession(orderId, hashToken)
+      reconnectToken = hashToken
+      params.delete("reconnect_token")
+      const qs = params.toString()
+      const newHash = qs ? `#/payment-result?${qs}` : "#/payment-result"
+      try {
+        const path = `${window.location.pathname}${window.location.search}${newHash}`
+        window.history.replaceState(null, "", path)
+      } catch {
+        /* ignore */
+      }
+      return
+    }
+    reconnectToken = guestReconnectToken() || ""
+  }
+
   /** После успешной оплаты: финализировать сессию, но остаться на экране с email-блоком. */
   async function prepareSuccessScreen() {
     try {
-      await pollSbpPaymentStatus(api, { orderId })
+      await pollSbpPaymentStatus(api, { orderId, reconnectToken })
     } catch (e) {
       if (e?.kind === "sbp_timeout" || e?.kind === "sbp_terminal") {
-        message = e.message || SBP_INCOMPLETE_MESSAGE
+        message = e.message || incompleteMessage
         err = null
         status = "fail"
         return false
@@ -64,7 +107,7 @@
     checkingPaid = true
     err = null
     try {
-      const st = await checkOrderStatus(api, { orderId })
+      const st = await checkOrderStatus(api, { orderId, reconnectToken })
       if (st === "CONFIRMED") {
         const ok = await prepareSuccessScreen()
         if (!ok) return
@@ -73,12 +116,12 @@
       }
       if (st === "REJECTED" || st === "CANCELED") {
         waitingForBank = false
-        message = SBP_INCOMPLETE_MESSAGE
+        message = incompleteMessage
         return
       }
       // PENDING — остаёмся на WAITING_FOR_BANK
     } catch (e) {
-      err = e.message || SBP_INCOMPLETE_MESSAGE
+      err = e.message || incompleteMessage
     } finally {
       checkingPaid = false
     }
@@ -102,9 +145,9 @@
       clearPendingOrder()
       waitingForBank = false
       status = "fail"
-      message = SBP_INCOMPLETE_MESSAGE
+      message = incompleteMessage
     } catch (e) {
-      err = e.message || SBP_INCOMPLETE_MESSAGE
+      err = e.message || incompleteMessage
     } finally {
       transitionRunning = false
     }
@@ -165,6 +208,7 @@
     const params = new URLSearchParams(query)
     status = params.get("status") || "fail"
     orderId = params.get("order_id") || ""
+    payMethod = String(params.get("method") || "").toLowerCase()
 
     if (!orderId) {
       err = "Не найден заказ"
@@ -172,7 +216,7 @@
       return
     }
 
-    reconnectToken = guestReconnectToken() || ""
+    captureReconnectTokenFromHash(params)
     const savedReceipt = loadReceiptEmail()
     const profile = loadGuestProfile()
 
@@ -214,22 +258,25 @@
 
       if (status === "cancel") {
         clearPendingOrder()
-        message = SBP_INCOMPLETE_MESSAGE
+        message = incompleteMessage
       } else {
         try {
-          await api(`/orders/${orderId}/abandon`, { method: "POST" })
+          const abandonQ = reconnectToken
+            ? `?reconnect_token=${encodeURIComponent(reconnectToken)}`
+            : ""
+          await api(`/orders/${orderId}/abandon${abandonQ}`, { method: "POST" })
         } catch {
           /* abandon best-effort */
         }
         clearPendingOrder()
-        message = SBP_INCOMPLETE_MESSAGE
+        message = incompleteMessage
       }
     } catch (e) {
       if (e?.kind === "sbp_timeout" || e?.kind === "sbp_terminal") {
-        message = e.message || SBP_INCOMPLETE_MESSAGE
+        message = e.message || incompleteMessage
         err = null
       } else {
-        err = e.message || SBP_INCOMPLETE_MESSAGE
+        err = e.message || incompleteMessage
       }
     } finally {
       loading = false
@@ -243,7 +290,7 @@
   </div>
 {:else if waitingForBank}
   <div class="py-8 text-center font-mono" data-testid="payment-waiting-for-bank">
-    <p class="mb-6 text-[#a0a0a0]">{SBP_WAITING_FOR_BANK_MESSAGE}</p>
+    <p class="mb-6 text-[#a0a0a0]">{waitingMessage}</p>
     {#if err}
       <p class="mb-4 text-red-400" role="alert">{err}</p>
     {/if}
@@ -254,7 +301,7 @@
       disabled={checkingPaid}
       onclick={onIPaid}
     >
-      [ {checkingPaid ? "…" : SBP_I_PAID_LABEL} ]
+      [ {checkingPaid ? "…" : iPaidLabel} ]
     </button>
   </div>
 {:else if status === "ok" || status === "ok_sbp"}

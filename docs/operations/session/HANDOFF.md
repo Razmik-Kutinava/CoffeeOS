@@ -2,15 +2,16 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-11-13 · **ctx_trim:** `2026-11-02`  
+**Дата:** 2026-12-10 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 #73 G5 — один live pay Point A после fiscal notify ON → проверить чек в ЛК · параллельно SMS «Готов!» live · `⚠️ Субагенты: пора` (tasks_since≥8) — не блокер  
-**Субагенты-батч:** last=never · tasks_since≥8 · nudge активен  
+**Следующий шаг:** CI по push «форма банка для новой карты» → 👤 апрув deploy (оплата/hot-path) → Point A live: новая карта с/без «Сохранить карту», FailURL, возврат · `SHOP_PENDING_PAYMENT_EXPIRE=1` + DRY_RUN=1 на первые дни · #73 G5 live pay — можно тем же платежом  
+**Субагенты-батч:** last=card-bank-form 2026-12-10 · tasks_since=0  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
+| **Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · Local PASS · bugbot 3 medium fixed · security PASS · push `develop` · [CHANGELOG](../journal/CHANGELOG.md) · [todo](todo.md) | CI → 👤 deploy → Point A |
 | **#73 ОФД G5 probe** (2026-11-13) · код не трогали · Local PASS · prod fr=0 · [MCP v525](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md) · [todo](todo.md) | 👤 live pay → RECEIPT |
 | **🚀 SMS «Готов!» на прод** (2026-11-10) · push `ccd04d32` · CI green · deploy GHA [42831055166](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/42831055166) · image `01M72WM4…` · эконом-пачка PASS · [MCP](../milestones/veha_2/artifacts/mcp/fly_sms_ready_2026-11-10/MCP_RESULT.md) | 👤 live SMS + карточка |
 | **Сверка #75/#76 промо 11₽** (2026-11-06) · запушено с SMS · [todo](todo.md) | — |

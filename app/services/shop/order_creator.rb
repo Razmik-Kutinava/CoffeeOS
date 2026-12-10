@@ -21,6 +21,11 @@ module Shop
       end
     end
 
+    # Старый pid мог быть оплачен или статус неизвестен — заказ не отменяем, новый Init не делаем.
+    class PreviousPaymentLive < Error; end
+
+    PAID_AT_BANK_STATUSES = %w[AUTHORIZED CONFIRMED].freeze
+
     attr_reader :payment_url, :provider_payment_id, :card_binding
 
     def initialize(session, tenant:, request: nil)
@@ -318,10 +323,13 @@ module Shop
 
       payment = order.payments.order(created_at: :desc).first
       if init && order.pending_payment? && payment&.pending?
-        init_gateway_payment!(order, payment)
+        # save_card из params не перезаписывает intent первого Init (см. init_gateway_payment!).
+        init_gateway_payment!(order, payment, save_card: false)
       end
 
       order
+    rescue PreviousPaymentLive
+      raise
     rescue Payments::TbankAdapter::Error, Error => e
       Rails.logger.warn("[Shop::OrderCreator] client_order_uuid reuse failed: #{e.message}")
       nil
@@ -332,8 +340,7 @@ module Shop
       payment = order.payments.order(created_at: :desc).first
       defer_init = ActiveModel::Type::Boolean.new.cast(params.fetch(:defer_payment_init, false))
       payment_method = map_payment_method(params[:payment_method])
-      if gateway && order.pending_payment? && payment&.pending? && payment.provider_payment_id.blank? &&
-          payment_method != :sbp && !defer_init
+      if gateway && order.pending_payment? && payment&.pending? && payment_method != :sbp && !defer_init
         begin
           save_card = ActiveModel::Type::Boolean.new.cast(params.fetch(:save_card, false))
           init_gateway_payment!(order, payment, save_card: save_card)
@@ -376,8 +383,18 @@ module Shop
       payment = order.payments.find { |p| p.pending? }
       return nil unless payment
 
-      init_gateway_payment!(order, payment)
+      # Повторный клик: не затираем save_card первого Init; отдаём сохранённый PaymentURL.
+      save_card = ActiveModel::Type::Boolean.new.cast(params.fetch(:save_card, false))
+      init_gateway_payment!(
+        order,
+        payment,
+        save_card: save_card,
+        require_payment_url: card_bank_form_request?(params)
+      )
       order
+    rescue PreviousPaymentLive => e
+      Rails.logger.warn("[Shop::OrderCreator] reuse pending order #{pending_id} kept: #{e.message}")
+      raise
     rescue Payments::TbankAdapter::Error, Error => e
       Rails.logger.warn("[Shop::OrderCreator] reuse pending order #{pending_id} failed: #{e.message}")
       void_pending_online_order!(order, payment) if defined?(order) && order&.pending_payment?
@@ -396,34 +413,66 @@ module Shop
       @session[Shop::CartService::SESSION_KEY] = []
     end
 
-    def init_gateway_payment!(order, payment, save_card: false)
-      save_card = ActiveModel::Type::Boolean.new.cast(save_card)
-      stamp_save_card_intent!(payment, save_card)
+    def card_bank_form_request?(params)
+      PaymentConfig.new_card_bank_form? &&
+        map_payment_method(params[:payment_method]) == :card &&
+        !ActiveModel::Type::Boolean.new.cast(params.fetch(:defer_payment_init, false))
+    end
+
+    def init_gateway_payment!(order, payment, save_card: false, require_payment_url: false)
+      requested_save = ActiveModel::Type::Boolean.new.cast(save_card)
+      data = payment.provider_data.is_a?(Hash) ? payment.provider_data.deep_dup : {}
 
       # TASK_93-E / E1: never overwrite a live provider_payment_id (webhook would be lost).
+      # Intent save_card первого Init сохраняем: смена чекбокса между попытками игнорируется.
       if payment.provider_payment_id.present?
         @provider_payment_id = payment.provider_payment_id.to_s
-        return
+        stored_url = data["payment_url"].to_s.presence
+        due_ok = redirect_due_still_valid?(data["redirect_due_at"])
+
+        if stored_url.present? && due_ok
+          @payment_url = stored_url
+          return
+        end
+
+        # Живой pid без URL / до due — не пересоздаём Init (webhook бы потерялся).
+        # Исключение: форме банка нужен PaymentURL (pid от СБП / до RedirectDueDate) — через GetState.
+        return if due_ok && !(require_payment_url && stored_url.blank?)
+
+        # Срок формы истёк (или нет URL) — GetState, Cancel старого pid и новый Init;
+        # save_card первого Init сохраняем.
+        preserved_save = ActiveModel::Type::Boolean.new.cast(data.fetch("save_card", false))
+        soft_cancel_expired_provider_payment!(payment)
+        payment.reload
+        requested_save = preserved_save
+        # fall through to new Init below
       end
 
-      return_base_url = ENV.fetch("TBANK_RETURN_URL", @request&.base_url.to_s)
-      notification_url = "#{return_base_url}/callbacks/tbank"
-      customer_key = order.customer_id&.to_s
+      stamp_save_card_intent!(payment, requested_save)
+      use_save_card = requested_save
       @card_binding = false
 
-      receipt = Payments::TbankReceiptBuilder.for_order!(order)
-      result = Payments::TbankAdapter.new.init_payment(
+      due_at = Shop::PaymentConfig.redirect_due_at
+      redirect_due_date = Shop::PaymentConfig.format_redirect_due_date(due_at)
+      result = init_with_recurrent_fallback!(
         order: order,
-        return_base_url: return_base_url,
-        notification_url: notification_url,
-        customer_key: customer_key,
-        recurrent: save_card,
-        receipt: receipt
+        payment: payment,
+        recurrent: use_save_card,
+        redirect_due_date: redirect_due_date
+      )
+      use_save_card = ActiveModel::Type::Boolean.new.cast(
+        (payment.reload.provider_data.is_a?(Hash) ? payment.provider_data : {})["save_card"]
       )
 
+      merged = (payment.provider_data.is_a?(Hash) ? payment.provider_data.deep_dup : {}).merge(
+        "save_card" => use_save_card,
+        "payment_url" => result[:payment_url],
+        "redirect_due_at" => due_at.iso8601
+      )
       payment.update_columns(
         provider: "tbank",
-        provider_payment_id: result[:provider_payment_id]
+        provider_payment_id: result[:provider_payment_id],
+        provider_data: merged
       )
 
       @payment_url = result[:payment_url]
@@ -434,11 +483,99 @@ module Shop
       raise Error, "Не удалось инициировать оплату: #{e.message}"
     end
 
+    # Recurrent=Y может вернуть ошибку магазина — гость всё равно должен оплатить без сохранения.
+    def init_with_recurrent_fallback!(order:, payment:, recurrent:, redirect_due_date:)
+      return_base_url = ENV.fetch("TBANK_RETURN_URL", @request&.base_url.to_s)
+      notification_url = "#{return_base_url}/callbacks/tbank"
+      customer_key = order.customer_id&.to_s
+      receipt = Payments::TbankReceiptBuilder.for_order!(order)
+      adapter = Payments::TbankAdapter.new
+
+      adapter.init_payment(
+        order: order,
+        return_base_url: return_base_url,
+        notification_url: notification_url,
+        customer_key: customer_key,
+        recurrent: recurrent,
+        receipt: receipt,
+        redirect_due_date: redirect_due_date
+      )
+    rescue Payments::TbankAdapter::ApiError => e
+      raise e unless recurrent
+
+      Rails.logger.warn(
+        "[Shop::OrderCreator] Init Recurrent failed order=#{order.id}: #{e.error_code} #{e.message}; " \
+        "retry without Recurrent"
+      )
+      stamp_save_card_intent!(payment, false)
+      adapter.init_payment(
+        order: order,
+        return_base_url: return_base_url,
+        notification_url: notification_url,
+        customer_key: customer_key,
+        recurrent: false,
+        receipt: receipt,
+        redirect_due_date: redirect_due_date
+      )
+    end
+
     def stamp_save_card_intent!(payment, save_card)
       data = (payment.provider_data.is_a?(Hash) ? payment.provider_data : {}).merge(
-        "save_card" => save_card
+        "save_card" => ActiveModel::Type::Boolean.new.cast(save_card)
       )
       payment.update_columns(provider_data: data)
+    end
+
+    def redirect_due_still_valid?(redirect_due_at)
+      return true if redirect_due_at.blank?
+
+      Time.zone.parse(redirect_due_at.to_s) > Time.current
+    rescue ArgumentError, TypeError
+      false
+    end
+
+    def soft_cancel_expired_provider_payment!(payment)
+      pid = payment.provider_payment_id.to_s.presence
+      return if pid.blank?
+
+      adapter = Payments::TbankAdapter.new
+      ensure_previous_payment_not_paid!(payment, adapter, pid)
+
+      begin
+        adapter.cancel_payment(payment_id: pid)
+      rescue Payments::TbankAdapter::Error => e
+        Rails.logger.info(
+          "[Shop::OrderCreator] soft Cancel expired payment=#{payment.id} pid=#{pid}: #{e.message}"
+        )
+      end
+
+      data = payment.provider_data.is_a?(Hash) ? payment.provider_data.deep_dup : {}
+      save_card = data["save_card"]
+      data = data.except("payment_url", "redirect_due_at")
+      data["save_card"] = save_card unless save_card.nil?
+      data["expired_provider_payment_id"] = pid
+      payment.update_columns(provider_payment_id: nil, provider_data: data)
+    end
+
+    # Fail-closed: без ответа GetState старый pid не отменяем (гость мог оплатить у дедлайна).
+    def ensure_previous_payment_not_paid!(payment, adapter, pid)
+      state = adapter.get_payment_state(payment_id: pid)
+      status = state.is_a?(Hash) ? state["Status"].to_s.upcase : ""
+      return unless PAID_AT_BANK_STATUSES.include?(status)
+
+      begin
+        Payments::TbankPaymentSync.new(payment: payment, adapter: adapter).sync!
+      rescue StandardError => e
+        Rails.logger.error(
+          "[Shop::OrderCreator] sync paid previous payment=#{payment.id} failed: #{e.class}: #{e.message}"
+        )
+      end
+      raise PreviousPaymentLive, "Оплата по заказу уже прошла — проверьте статус заказа"
+    rescue Payments::TbankAdapter::Error => e
+      Rails.logger.warn(
+        "[Shop::OrderCreator] GetState before re-Init failed payment=#{payment.id} pid=#{pid}: #{e.message}"
+      )
+      raise PreviousPaymentLive, "Не удалось проверить прошлую оплату, попробуйте через минуту"
     end
 
     def find_or_create_customer!(params)
