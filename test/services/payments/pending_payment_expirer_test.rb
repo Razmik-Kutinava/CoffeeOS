@@ -81,7 +81,7 @@ class Payments::PendingPaymentExpirerTest < ActiveSupport::TestCase
     order, payment, = build_pending!(created_at: 2.hours.ago)
     adapter = fake_adapter("pid-exp-1" => "FORM_SHOWED")
     results = Payments::PendingPaymentExpirer.new(adapter: adapter, dry_run: true).call!
-    assert_equal ["would_cancel"], results.map(&:action)
+    assert_equal [ "would_cancel" ], results.map(&:action)
     assert_equal "pending_payment", order.reload.status
     assert_equal "pending", payment.reload.status
   end
@@ -90,7 +90,7 @@ class Payments::PendingPaymentExpirerTest < ActiveSupport::TestCase
     order, payment, = build_pending!(created_at: 2.hours.ago, pid: "pid-paid")
     adapter = fake_adapter("pid-paid" => "CONFIRMED")
     results = Payments::PendingPaymentExpirer.new(adapter: adapter, dry_run: false).call!
-    assert_equal ["settled"], results.map(&:action)
+    assert_equal [ "settled" ], results.map(&:action)
     assert_equal "accepted", order.reload.status
     assert_equal "succeeded", payment.reload.status
     assert_not_equal "cancelled", order.status
@@ -107,7 +107,7 @@ class Payments::PendingPaymentExpirerTest < ActiveSupport::TestCase
     end
 
     results = Payments::PendingPaymentExpirer.new(adapter: adapter, dry_run: false).call!
-    assert_equal ["cancelled"], results.map(&:action)
+    assert_equal [ "cancelled" ], results.map(&:action)
     assert_equal "cancelled", order.reload.status
     assert_equal "failed", payment.reload.status
   end
@@ -134,7 +134,7 @@ class Payments::PendingPaymentExpirerTest < ActiveSupport::TestCase
     end
 
     results = Payments::PendingPaymentExpirer.new(adapter: adapter, dry_run: false).call!
-    assert_equal ["skipped_getstate"], results.map(&:action)
+    assert_equal [ "skipped_getstate" ], results.map(&:action)
     assert_equal "pending_payment", order.reload.status
     assert_equal "pending", payment.reload.status
   end
