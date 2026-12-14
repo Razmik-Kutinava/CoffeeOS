@@ -82,6 +82,32 @@
   function isCardSelected(card) {
     return selectionMode === "saved_card" && selectedCardId === card.id
   }
+
+  const newCardRowSelected = $derived(selectionMode === "new_card")
+  /** Подсказка только при форме банка. Поля PAN остаются за newCardBankForm=false. */
+  const showNewCardBankHint = $derived(newCardRowSelected && !!newCardBankForm)
+
+  let sheetBody = $state(null)
+  let newCardBlock = $state(null)
+
+  // Только появление подсказки. newCardState не читаем: чекбокс и снимок формы
+  // не должны заново прокручивать шторку и прятать промо или ошибку оплаты.
+  $effect(() => {
+    if (!open || !showNewCardBankHint) return
+    const el = newCardBlock
+    const body = sheetBody
+    if (!el || !body) return
+    const alignToBody = () => {
+      if (!el.isConnected || !body.isConnected) return
+      const elRect = el.getBoundingClientRect()
+      const bodyRect = body.getBoundingClientRect()
+      const outside = elRect.top < bodyRect.top || elRect.bottom > bodyRect.bottom
+      if (!outside) return
+      body.scrollTop += elRect.top - bodyRect.top
+    }
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(alignToBody)
+    else alignToBody()
+  })
 </script>
 
 {#if open}
@@ -116,7 +142,7 @@
       </button>
     </header>
 
-    <div class="pm-sheet__body">
+    <div class="pm-sheet__body" bind:this={sheetBody}>
     {#if orderTotalLabel}
       <p class="pm-sheet__total" data-testid="payment-methods-order-total">
         <span class="pm-sheet__total-label">{labelOrderTotal()}</span>
@@ -196,15 +222,19 @@
           <button
             type="button"
             class="pm-row pm-row--accent"
-            class:pm-row--selected={selectionMode === "new_card"}
+            class:pm-row--selected={newCardRowSelected}
             role="radio"
-            aria-checked={selectionMode === "new_card"}
+            aria-checked={newCardRowSelected}
             data-testid="payment-method-new-card"
+            data-selected={newCardRowSelected ? "true" : "false"}
             disabled={locked}
             onclick={() => onSelectNewCard?.()}
             aria-label={labelAddCard()}
           >
             <span class="pm-row__card-prefix">{labelCardBy()}</span>
+            {#if newCardRowSelected}
+              <span class="pm-row__check" data-testid="payment-method-new-card-selected" aria-hidden="true">✓</span>
+            {/if}
             <span class="pm-row__plus" aria-hidden="true">+</span>
           </button>
         </li>
@@ -233,7 +263,12 @@
       {/if}
 
       {#if selectionMode === "new_card" && newCardState}
-        <div class="pm-new-card" data-testid="checkout-new-card-wrap">
+        <div class="pm-new-card" data-testid="checkout-new-card-wrap" bind:this={newCardBlock}>
+          {#if showNewCardBankHint}
+            <p class="pm-bank-hint" data-testid="new-card-bank-hint">
+              Откроется защищённая форма банка после «Оплатить».
+            </p>
+          {/if}
           <NewCardForm bind:state={newCardState} bankForm={newCardBankForm} />
         </div>
         {#if promoEligible}
@@ -415,6 +450,33 @@
 
   .pm-row--accent {
     border-color: #ff8c42;
+  }
+
+  .pm-row--accent.pm-row--selected {
+    background: #3d2a1c;
+    box-shadow: inset 0 0 0 2px #ff8c42;
+  }
+
+  .pm-row__check {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #ff8c42;
+    color: #111;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pm-bank-hint {
+    margin: 0 0 0.65rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: #e0e0e0;
   }
 
   .pm-row--sbp .pm-row__brand--sbp {
