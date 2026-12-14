@@ -13,11 +13,13 @@ import {
 } from "../../app/frontend/lib/shopCardBankPay.js"
 
 describe("shopCardBankPay — host allowlist", () => {
-  it("allows https pay.tbank.ru / securepay.tinkoff.ru", () => {
+  it("allows https pay.tbank.ru / securepay.tinkoff.ru / pay.tbank-online.com", () => {
     assert.equal(isAllowedTbankPaymentUrl("https://pay.tbank.ru/abc"), true)
     assert.equal(isAllowedTbankPaymentUrl("https://securepay.tinkoff.ru/v2/pay"), true)
     assert.equal(isAllowedTbankPaymentUrl("https://tcsbank.ru/pay"), true)
     assert.equal(isAllowedTbankPaymentUrl("https://www.tbank.ru/pay"), true)
+    assert.equal(isAllowedTbankPaymentUrl("https://pay.tbank-online.com/form"), true)
+    assert.equal(isAllowedTbankPaymentUrl("https://tbank-online.com/form"), true)
   })
 
   it("rejects http and non-bank hosts", () => {
@@ -31,6 +33,15 @@ describe("shopCardBankPay — host allowlist", () => {
     assert.equal(isAllowedTbankPaymentUrl("https://tbank.ru.evil.com/pay"), false)
     assert.equal(isAllowedTbankPaymentUrl("https://tinkoff.ru.evil.com/x"), false)
     assert.equal(isAllowedTbankPaymentUrl("https://mytbank.ru/x"), false)
+    assert.equal(isAllowedTbankPaymentUrl("https://evil-tbank-online.com/pay"), false)
+    assert.equal(isAllowedTbankPaymentUrl("https://tbank-online.com.evil.com/pay"), false)
+    assert.equal(isAllowedTbankPaymentUrl("http://pay.tbank-online.com/form"), false)
+  })
+
+  it("rejects userinfo even when the host looks allowed", () => {
+    assert.equal(isAllowedTbankPaymentUrl("https://user@evil.com/"), false)
+    assert.equal(isAllowedTbankPaymentUrl("https://user@pay.tbank-online.com/form"), false)
+    assert.equal(isAllowedTbankPaymentUrl("https://user:secret@pay.tbank.ru/abc"), false)
   })
 
   it("redirectToTbankPaymentUrl assigns only allowed https URL", () => {

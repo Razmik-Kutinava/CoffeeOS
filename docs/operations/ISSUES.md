@@ -6,6 +6,7 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
+| Карта: PaymentURL `pay.tbank-online.com` не в allowlist (2026-12-14, Point A) | 🟡 | код в коммите без пуша; на проде `01M9TEM3…` редирект отклоняется · заказы `fa0e1ced…`, `59d95ea0…` · 👤 push → deploy |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |

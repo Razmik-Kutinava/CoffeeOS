@@ -12,11 +12,17 @@ export const CARD_I_PAID_LABEL = "Я оплатил"
 export const CARD_LOADING_LABEL = "Переход к оплате картой…"
 
 /** Разрешённые зоны банка: hostname == suffix или *.suffix (граница домена). */
-export const TBANK_PAYMENT_HOST_SUFFIXES = Object.freeze(["tbank.ru", "tinkoff.ru", "tcsbank.ru"])
+export const TBANK_PAYMENT_HOST_SUFFIXES = Object.freeze([
+  "tbank.ru",
+  "tinkoff.ru",
+  "tcsbank.ru",
+  "tbank-online.com"
+])
 
 /**
- * Строгая проверка PaymentURL: только https + суффикс домена с границей (точка).
- * Отклоняет evil-tbank.ru и tbank.ru.evil.com.
+ * Строгая проверка PaymentURL: только https, без userinfo,
+ * хост равен суффиксу или оканчивается на «.»+суффикс.
+ * Отклоняет evil-tbank.ru, tbank.ru.evil.com и https://user@host.
  *
  * @param {string} url
  * @returns {boolean}
@@ -33,6 +39,7 @@ export function isAllowedTbankPaymentUrl(url) {
   }
 
   if (parsed.protocol !== "https:") return false
+  if (parsed.username || parsed.password) return false
 
   const host = String(parsed.hostname || "").toLowerCase()
   if (!host || host.includes("..")) return false
