@@ -5,13 +5,13 @@
 **Дата:** 2026-12-14 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 push подсказки «Картой +» по просьбе (локальный коммит, на Point A ещё старая сборка) · live: новая карта с/без «Сохранить карту», FailURL, повторный клик, возврат (код на проде `01M9FEMG…`) · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (DRY_RUN=1 по умолчанию) на первые дни · #73 G5 live pay — можно тем же платежом  
+**Следующий шаг:** 👤 Point A: тап «Картой +» — подсказка и галочка, затем «Оплатить» в банк (код на проде `01M9TEM3…`) · live карта с/без «Сохранить карту», FailURL · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (DRY_RUN=1) · #73 G5 live pay  
 **Субагенты-батч:** last=card-plus-hint 2026-12-14 · tasks_since=0  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **«Картой +»: подсказка формы банка** (2026-12-14) · коммит **без пуша** · подсказка после тапа, галочка выбранной строки, прокрутка тела шторки · оплата / флаг / редирект не менялись · JS 6/6 · bugbot high scroll fixed · security medium+ нет | 👤 push по просьбе → Point A |
+| **«Картой +»: подсказка формы банка** (2026-12-14) · push `7633d5e9` · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032166) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306825525) · image `01M9TEM3…` · бандл Point A с подсказкой | 👤 живой тап «Картой +» |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит **без пуша** (решение владельца) · право = подтверждённый телефон + отметка «сохранить»; резерв `growth_promo_claims`; списание в `PaymentStatusUpdater` при succeeded; TASK_102 backfill/cover сняты; аудит УК `point_campaign_setting_changed` · bugbot 1 medium fixed · security PASS · задача «отмена/возвраты» в ветке не найдена — коммит на `develop` | 👤 push по просьбе · prod: SQL «до» → миграции → код → Point A (звонок/SMS → via, 11 ₽ без сохранения карты, второй заказ без промо, аудит УК) |
 | **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · bugbot 3 medium fixed · security PASS · Ruby 3.4.13 + gems CVE · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48497726778) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48498351882) · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) | 👤 live карта · автоотмена dry-run |
 | **#73 ОФД G5 probe** (2026-11-13) · код не трогали · Local PASS · prod fr=0 · [MCP v525](../milestones/veha_2/artifacts/fiscal_receipts_personal_cabinet/mcp/fly_v525_2026-11-13/MCP_RESULT.md) · [todo](todo.md) | 👤 live pay → RECEIPT |
@@ -31,7 +31,7 @@
 | **🚀 4 — Fly v523 PASS** (2026-10-29) · шаги 10–11 | 👤 G4 |
 | **ctx-trim 2026-11-02** — архив Sep–Oct ops | `/start` |
 
-**Fly:** image `deployment-01M72WM4ZZZGMEYSE9B5F7V2ZZ` (после v524) · https://codeblack.coffee · app `coffeeos`  
+**Fly:** image `deployment-01M9TEM34KPAJWJXMH679RGTSY` · https://codeblack.coffee · app `coffeeos`  
 **Point A:** https://codeblack.coffee/shop?tenant_id=2fdee1ac-4674-41ee-b89e-87b45643f789  
 
 **Архив session:** [`archive/README.md`](archive/README.md) · pre-trim: `handoff-2026-09-10-pre-trim.md`  

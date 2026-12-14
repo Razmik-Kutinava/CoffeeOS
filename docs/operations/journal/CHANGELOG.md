@@ -17,6 +17,7 @@
 - Оплата, флаг `SHOP_NEW_CARD_BANK_FORM` и редирект на банк не менялись. `NewCardForm` не трогали.
 - Тест `test/javascript/payment_method_new_card_bank_hint_test.mjs` — 6/6. Bugbot: high (scrollIntoView прятал промо и ошибку) → исправлено. Security: medium+ нет.
 - Коммит без пуша. На Point A ещё старая сборка.
+- 🚀 CI green [49306032166](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032166) (test, lint, scan_ruby, scan_js, system-test) · Semgrep [49306032163](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032163) · CodeQL [49306032170](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032170) · deploy [49306825525](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306825525) image `deployment-01M9TEM34KPAJWJXMH679RGTSY`. Point A: `/up` 200, в `Checkout-3xBAQJs0.js` есть подсказка и галочка. Sentry 24h: 0 новых unresolved. Fly logs: нет локального токена. 👤 тап «Картой +» на живой оплате.
 
 ## 2026-12-10 — Промо 11 ₽ только по подтверждённому телефону (Вариант А)
 
