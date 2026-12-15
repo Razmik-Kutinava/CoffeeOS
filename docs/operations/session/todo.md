@@ -1,4 +1,14 @@
-﻿# todo — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
+﻿# todo — Хосты формы банка (in_progress)
+
+| Поле | Значение |
+|------|----------|
+| **Статус** | `in_progress` — список в `PAYMENT_FORM_ALLOWED_HOSTS`, живой платёж ещё не проходил |
+| **Не ломать** | текущий редирект «Картой +» на `pay.tbank-online.com` · СБП `nspk.ru` · legacy FinishAuthorize при флаге 0 |
+| **Проверка** | `node --test test/javascript/shop_card_bank_pay_test.mjs` · `ruby bin/rails test test/services/payments/payment_form_hosts_test.rb test/integration/shop/payment_form_hosts_test.rb` |
+
+Дальше: CI → deploy (перед ним bugbot+security) → Point A тап «Картой +».
+
+# todo — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
 
 | Поле | Значение |
 |------|----------|

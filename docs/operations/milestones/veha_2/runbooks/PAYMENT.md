@@ -17,6 +17,16 @@
 | `SHOP_SIMULATE_PAYMENT=1` (default) | Заказ сразу `accepted`, payment `succeeded`, provider `shop` |
 | `SHOP_SIMULATE_PAYMENT=0` | card/sbp → `pending_payment`, payment `pending` — **ждёт callback** |
 
+### Хосты формы банка (`PAYMENT_FORM_ALLOWED_HOSTS`)
+
+Точные хосты через запятую, без масок. Пусто — список в `Payments::PaymentFormHosts::DEFAULT_HOSTS` (`pay.tbank-online.com` и прежние `pay.tbank.ru`, `securepay.tinkoff.ru`, `www.tbank.ru`, `tcsbank.ru`, `tbank-online.com`). Заданное значение **заменяет** список целиком, поэтому старые хосты нужно перечислить, если они ещё нужны.
+
+Читает только `Payments::PaymentFormHosts`. Витрина берёт список из meta `payment-form-allowed-hosts` на каждом заходе на `/shop` (service worker — network first). Смена Fly secret + рестарт машины, без новой сборки JS. CSP `frame-src` / `connect-src` для этих хостов собирается при старте процесса из того же списка.
+
+Чужой хост или пустой PaymentURL: покупатель видит «Оплата временно недоступна», редиректа нет. Сервер шлёт в Sentry сообщение `Payment form unavailable`, теги `component` (`shopCardBankPay` или `tbankPayment`) и `host`. Полный URL в событие не кладётся.
+
+Алерт (создан, production, проект `ruby`): [CoffeeOS: payment form host rejected](https://llc-manageengine.sentry.io/monitors/alerts/1617397/). Фильтр message contains `Payment form unavailable`, триггер first seen + regression, письмо issue owners, не чаще раза в 5 минут. Новый хост — отдельный issue (fingerprint `payment-form-unavailable` + component + host).
+
 **Код:** `Shop::OrderCreator`, `Callbacks::PaymentStatusUpdater`, `Callbacks::EventsController#payment`.
 
 **Тесты:** `test/services/shop/order_creator_test.rb`, `test/integration/shop/api/mvp_flow_test.rb`, `test/controllers/callbacks/events_controller_test.rb`.

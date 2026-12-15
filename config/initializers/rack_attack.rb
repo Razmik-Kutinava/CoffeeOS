@@ -173,6 +173,11 @@ class Rack::Attack
     req.ip if req.post? && ShopEnvironmentEventsBodyLimit::PATH.match?(req.path)
   end
 
+  # Отказ хоста формы банка: не дать циклу чекаута залить Sentry.
+  throttle("shop/payment_form_events/ip", limit: 30, period: 1.minute) do |req|
+    req.ip if req.post? && req.path == "/shop/api/payments/form_event"
+  end
+
   # Лимит для shop API: 150 запросов в минуту с одного IP
   throttle("shop/api", limit: 150, period: 1.minute) do |req|
     req.ip if req.path.start_with?("/shop/api/")

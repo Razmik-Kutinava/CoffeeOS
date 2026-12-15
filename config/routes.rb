@@ -220,6 +220,7 @@ Rails.application.routes.draw do
       post "payments/widget_init", to: "payments#widget_init"
       get "payments/status/:order_id", to: "payments#status"
       get "payments/card_config", to: "payments#card_config"
+      post "payments/form_event", to: "payment_form_events#create"
       get "user/cards", to: "user_cards#index"
       get "orders/history", to: "orders#history"
       get "orders/active", to: "orders#active"

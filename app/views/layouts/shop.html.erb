@@ -14,6 +14,7 @@
       <meta name="shop-tenant-id" content="<%= @shop_tenant.id %>">
     <% end %>
     <meta name="shop-wallet-available" content="<%= Shop::AppleWallet::Config.available? ? "true" : "false" %>">
+    <%= tag.meta name: "payment-form-allowed-hosts", content: Payments::PaymentFormHosts.hosts.join(",") %>
     <meta name="action-cable-url" content="<%= ENV.fetch("ACTION_CABLE_URL", "/cable") %>">
     <% if Shop::FirebaseConfig.client_configured? %>
       <meta name="firebase-api-key" content="<%= Shop::FirebaseConfig.api_key %>">

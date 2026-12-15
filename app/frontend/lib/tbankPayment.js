@@ -1,5 +1,21 @@
+import {
+  isAllowedTbankPaymentUrl,
+  paymentFormUnavailableError,
+  reportPaymentFormFailure,
+  PAYMENT_FORM_UNAVAILABLE_MESSAGE
+} from "./shopCardBankPay.js"
+
 const SESSION_KEY = "shop_payment_session"
 const INTEGRATION_NAME = "shop-payment"
+const FORM_COMPONENT = "tbankPayment"
+
+function hostnameOf(url) {
+  try {
+    return new URL(String(url || "")).hostname
+  } catch {
+    return ""
+  }
+}
 
 export const PAYMENT_METHOD_LABELS = {
   card: "Картой",
@@ -111,43 +127,50 @@ export async function openTbankIframe({ container, terminalKey, paymentUrl, scri
   if (!container || !paymentUrl || !terminalKey) {
     throw new Error("Нет контейнера, PaymentURL или terminalKey")
   }
+  if (!isAllowedTbankPaymentUrl(paymentUrl)) {
+    throw paymentFormUnavailableError(paymentUrl, "host_rejected", FORM_COMPONENT)
+  }
 
   applyDarkContainer(container)
 
-  const integration = await getIntegration(terminalKey, scriptUrl)
-
   try {
-    await integration.iframe.remove(INTEGRATION_NAME)
-  } catch {
-    // первая оплата — интеграции ещё нет
-  }
+    const integration = await getIntegration(terminalKey, scriptUrl)
 
-  const iframeConfig = {
-    status: {
-      changedCallback: (status) => {
-        onStatusChange?.(mapTbankStatus(status), status)
-      }
-    },
-    deepLinkRedirectCallback: (url) => {
-      // 3DS/SBP: полный переход в банк; возврат в PWA — sessionStorage + resume на checkout
-      window.location.href = url
-    }
-  }
-
-  const iframeIntegration = await integration.iframe.create(INTEGRATION_NAME, iframeConfig)
-
-  if (typeof iframeIntegration.setTheme === "function") {
     try {
-      await iframeIntegration.setTheme("dark")
+      await integration.iframe.remove(INTEGRATION_NAME)
     } catch {
-      // SDK без тёмной темы — оболочка CoffeeOS перекрывает
+      // первая оплата — интеграции ещё нет
     }
+
+    const iframeConfig = {
+      status: {
+        changedCallback: (status) => {
+          onStatusChange?.(mapTbankStatus(status), status)
+        }
+      },
+      deepLinkRedirectCallback: (url) => {
+        // 3DS/SBP: полный переход в банк; возврат в PWA — sessionStorage + resume на checkout
+        window.location.href = url
+      }
+    }
+
+    const iframeIntegration = await integration.iframe.create(INTEGRATION_NAME, iframeConfig)
+
+    if (typeof iframeIntegration.setTheme === "function") {
+      try {
+        await iframeIntegration.setTheme("dark")
+      } catch {
+        // SDK без тёмной темы — оболочка CoffeeOS перекрывает
+      }
+    }
+
+    await iframeIntegration.mount(container, paymentUrl)
+    styleMountedIframe(container)
+    return iframeIntegration
+  } catch (e) {
+    if (e?.kind === "payment_form_unavailable") throw e
+    throw paymentFormUnavailableError(paymentUrl, "form_load_failed", FORM_COMPONENT)
   }
-
-  await iframeIntegration.mount(container, paymentUrl)
-  styleMountedIframe(container)
-
-  return iframeIntegration
 }
 
 function styleMountedIframe(container) {
@@ -169,6 +192,9 @@ export function redirectToPaymentUrl(paymentUrl) {
 /** Запасной путь без integration.js */
 export function embedPaymentUrlIframe(container, paymentUrl) {
   if (!container || !paymentUrl) throw new Error("Нет контейнера или URL оплаты")
+  if (!isAllowedTbankPaymentUrl(paymentUrl)) {
+    throw paymentFormUnavailableError(paymentUrl, "host_rejected", FORM_COMPONENT)
+  }
 
   applyDarkContainer(container)
   container.replaceChildren()
@@ -180,6 +206,17 @@ export function embedPaymentUrlIframe(container, paymentUrl) {
   iframe.style.backgroundColor = "#1a1a1a"
   iframe.style.colorScheme = "dark"
   iframe.setAttribute("allow", "payment")
+  iframe.addEventListener("error", () => {
+    reportPaymentFormFailure({
+      host: hostnameOf(paymentUrl),
+      reason: "form_load_failed",
+      component: FORM_COMPONENT
+    })
+    container.replaceChildren()
+    const note = document.createElement("p")
+    note.textContent = PAYMENT_FORM_UNAVAILABLE_MESSAGE
+    container.appendChild(note)
+  })
   container.appendChild(iframe)
   return iframe
 }

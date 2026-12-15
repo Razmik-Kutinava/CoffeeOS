@@ -59,7 +59,7 @@
   import { paymentMethodLoadErrorMessage } from "../lib/paymentMethodI18n.js"
   import { clearSubscriptionOfferCtaCache } from "../lib/subscriptionOfferCta.js"
   import { initSbpPayment, beginSbpBankRedirect } from "../lib/shopSbpPay.js"
-  import { beginCardBankRedirect } from "../lib/shopCardBankPay.js"
+  import { beginCardBankRedirect, paymentFormUnavailableError } from "../lib/shopCardBankPay.js"
   import {
     chargeSbpAutopay,
     createSbpAutopayFsm,
@@ -670,7 +670,7 @@
         saveGuestOrderSession(orderRes.order_id, orderRes.reconnect_token)
         const paymentUrl = orderRes.payment_url
         if (!paymentUrl) {
-          throw new Error("Не получена ссылка на оплату картой")
+          throw paymentFormUnavailableError("", "form_load_failed")
         }
         beginCardBankRedirect({
           orderId: orderRes.order_id,
@@ -734,6 +734,13 @@
         savedCard: res.saved_card
       })
     } catch (e) {
+      if (e?.kind === "payment_form_unavailable") {
+        if (selectionMode === "new_card") newCardState = formSnapshot
+        payFsmState = PAY_FSM.BANK_ERROR
+        payErrorCategory = null
+        sheetInlineError = e.message || "Оплата временно недоступна"
+        return
+      }
       // Net/Client Error: форма новой карты остаётся заполненной.
       if (selectionMode === "new_card") {
         newCardState = formSnapshot
