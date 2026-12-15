@@ -17,7 +17,8 @@
 - В `TBANK_PAYMENT_HOST_SUFFIXES` добавлен `tbank-online.com`. Проверка прежняя и строже по userinfo: только `https`, хост равен суффиксу или оканчивается на «.»+суффикс; `username`/`password` в URL отклоняются.
 - Серверный `PaymentURL` списка доменов не имеет (отдаёт `http(s)` как есть). CSP и service worker полный уход на форму банка не режут. СБП по-прежнему только `nspk.ru`.
 - `node --test test/javascript/shop_card_bank_pay_test.mjs` — 8/8. Bugbot: low на чужой `-inputFormat` (не в коммите). Security: medium+ нет.
-- 2026-12-15 push `dc8ad11a`. CI green [49531591104](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531591104) (test, lint, scan_ruby, scan_js, system-test) · Semgrep [49531586579](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531586579) · CodeQL [49531586573](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531586573). Деплой ждёт апрув. На проде ещё `01M9TEM3…`.
+- 2026-12-15 push `dc8ad11a`. CI green [49531591104](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531591104) · Semgrep [49531586579](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531586579) · CodeQL [49531586573](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531586573).
+- 🚀 deploy [49537489529](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49537489529) image `deployment-01M9WT0M6X3VGJ0M6FXT8QXZMS`. Point A: `/up` 200, каталог открывается, в `shopCardBankPay-q5QXi7pf.js` есть `tbank-online.com`. Sentry 24h: 0 новых unresolved. Fly logs: нет локального токена. 👤 тап «Картой +». [MCP](../milestones/veha_2/artifacts/mcp/fly_tbank_online_allowlist_2026-12-15/MCP_RESULT.md).
 
 ## 2026-12-14 — «Картой +»: подсказка про форму банка
 

@@ -8,7 +8,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Карточный редирект: `pay.tbank-online.com` в allowlist** (2026-12-15) · на origin `dc8ad11a` · CI green [49531591104](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49531591104) · прод ещё `01M9TEM3…`, редирект карты отклоняется | 👤 deploy (апрув) · затем живой тап «Картой +» |
+| **Карточный редирект: `pay.tbank-online.com` в allowlist** (2026-12-15) · на проде `dc8ad11a` · deploy [49537489529](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49537489529) · image `01M9WT0M…` · бандл содержит домен · Sentry 24h 0 новых | 👤 живой тап «Картой +» |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит без пуша · 3 миграции (`phone_verified_at/via` NOT VALID → VALIDATE отдельно, `growth_promo_claims`) + правка старой `20261005` (без backfill) · полный suite PASS · промо на точках выкл. · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Промо-11-только-по-подтверждённому-телефону.md) | 👤 SQL prod «до» → push → CI → миграции → код (апрув) → Point A ручная проверка |
 | **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · на проде `dbeed11b` · CI green · deploy `01M9FEMG…` · Point A smoke/бандл/Sentry PASS · Ruby 3.4.13 + gems CVE · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) · [todo](todo.md) | 👤 live карта (save_card вкл/выкл, FailURL) · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (dry-run) → логи → DRY_RUN=0 |
