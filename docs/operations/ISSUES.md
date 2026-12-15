@@ -6,7 +6,7 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
-| Карта: живой тап на `pay.tbank-online.com` (2026-12-15) | 🟡 | хосты формы вынесены в `PAYMENT_FORM_ALLOWED_HOSTS` (код локально, ждёт push/CI/deploy) · 👤 тап «Картой +» после выката |
+| Карта: живой тап на `pay.tbank-online.com` (2026-12-15) | 🟡 | хосты формы в `PAYMENT_FORM_ALLOWED_HOSTS`, push `9db073fc` · 👤 CI → deploy → тап «Картой +» |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |

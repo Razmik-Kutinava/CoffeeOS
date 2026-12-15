@@ -16,7 +16,7 @@
 - Банк меняет домен формы без предупреждения. Список точных хостов (без масок) читает только `Payments::PaymentFormHosts`. Пустое значение оставляет `pay.tbank-online.com`, `pay.tbank.ru`, `securepay.tinkoff.ru`, `www.tbank.ru`, `tcsbank.ru`, `tbank-online.com`.
 - Витрина берёт список из meta `payment-form-allowed-hosts` при открытии страницы, не из бандла. Смена переменной и рестарт процесса меняют хосты без пересборки JS. Те же хосты добавлены в CSP `frame-src` и `connect-src` при старте.
 - Хост вне списка или пустой PaymentURL: редиректа нет, в шторке «Оплата временно недоступна». Событие `POST /shop/api/payments/form_event` → Sentry `Payment form unavailable`, теги `component` и `host`, fingerprint по паре component+host. Полный URL не отправляется.
-- Статус **in_progress**: живой тап «Картой +» и выкат ещё не сделаны. Алерт: [1617397](https://llc-manageengine.sentry.io/monitors/alerts/1617397/).
+- Статус **in_progress**: push `9db073fc` (вместе с ops `fb734903`). Живой тап «Картой +» и выкат ещё не сделаны. Алерт: [1617397](https://llc-manageengine.sentry.io/monitors/alerts/1617397/).
 
 ## 2026-12-14 — карточный редирект: pay.tbank-online.com в allowlist
 
