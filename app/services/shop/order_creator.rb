@@ -486,6 +486,8 @@ module Shop
 
       @payment_url = result[:payment_url]
       @provider_payment_id = result[:provider_payment_id]
+    rescue Payments::TbankAdapter::Unavailable
+      raise
     rescue Payments::TbankReceiptBuilder::Error => e
       raise Error, "Не удалось инициировать оплату: #{e.message}"
     rescue Payments::TbankAdapter::Error => e

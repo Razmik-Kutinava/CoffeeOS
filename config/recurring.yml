@@ -22,6 +22,9 @@ production:
   pending_payment_expire:
     class: Payments::PendingPaymentExpireJob
     schedule: every 10 minutes
+  payment_form_canary:
+    class: Payments::PaymentFormCanaryJob
+    schedule: every 15 minutes
   channel_order_stats:
     class: Analytics::ChannelOrderStatsJob
     schedule: every 15 minutes

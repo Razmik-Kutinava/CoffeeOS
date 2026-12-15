@@ -1,8 +1,5 @@
-require_relative "../../app/services/payments/payment_form_hosts"
-
-# Точные хосты формы банка. Остальные *.tbank.ru / tinkoff / nspk — скрипт, картинки и СБП, не список формы.
-payment_form_origins = Payments::PaymentFormHosts.csp_origins
-
+# Форма банка открывается полным переходом на /pay/:id, не в iframe.
+# *.tbank.ru / tinkoff / nspk остаются для скрипта, картинок и СБП.
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
@@ -26,18 +23,14 @@ Rails.application.configure do
                          "ws://127.0.0.1:3036", "ws://localhost:3036",
                          "http://127.0.0.1:3036", "http://localhost:3036",
                          "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru",
-                         "https://*.nspk.ru", "https://*.t-static.ru",
-                         *payment_form_origins
+                         "https://*.nspk.ru", "https://*.t-static.ru"
     else
       policy.connect_src :self, :wss,
                          "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru",
-                         "https://*.nspk.ru", "https://*.t-static.ru",
-                         *payment_form_origins
+                         "https://*.nspk.ru", "https://*.t-static.ru"
     end
-    # iframe-форма T-Bank (§2.3 этап 4); frame-src — по доке setup_iframe + точные хосты формы
     policy.frame_src   :self,
-                       "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru",
-                       *payment_form_origins
+                       "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru"
     policy.frame_ancestors :none
   end
 end

@@ -1,5 +1,4 @@
 import {
-  isAllowedTbankPaymentUrl,
   paymentFormUnavailableError,
   reportPaymentFormFailure,
   PAYMENT_FORM_UNAVAILABLE_MESSAGE
@@ -127,9 +126,6 @@ export async function openTbankIframe({ container, terminalKey, paymentUrl, scri
   if (!container || !paymentUrl || !terminalKey) {
     throw new Error("Нет контейнера, PaymentURL или terminalKey")
   }
-  if (!isAllowedTbankPaymentUrl(paymentUrl)) {
-    throw paymentFormUnavailableError(paymentUrl, "host_rejected", FORM_COMPONENT)
-  }
 
   applyDarkContainer(container)
 
@@ -192,9 +188,6 @@ export function redirectToPaymentUrl(paymentUrl) {
 /** Запасной путь без integration.js */
 export function embedPaymentUrlIframe(container, paymentUrl) {
   if (!container || !paymentUrl) throw new Error("Нет контейнера или URL оплаты")
-  if (!isAllowedTbankPaymentUrl(paymentUrl)) {
-    throw paymentFormUnavailableError(paymentUrl, "host_rejected", FORM_COMPONENT)
-  }
 
   applyDarkContainer(container)
   container.replaceChildren()

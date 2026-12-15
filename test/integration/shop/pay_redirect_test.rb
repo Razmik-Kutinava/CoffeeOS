@@ -84,27 +84,29 @@ class Shop::PayRedirectTest < ActionDispatch::IntegrationTest
     failing.define_singleton_method(:call!) do |*|
       raise Payments::TbankAdapter::Unavailable.new(reason: "DNS", message: "down")
     end
-    Shop::OrderCreator.stub(:new, failing) do
+    original = Shop::OrderCreator.method(:new)
+    Shop::OrderCreator.define_singleton_method(:new) { |*_args, **_kwargs| failing }
+    begin
       post "/shop/api/orders?tenant_id=#{@tenant.id}",
         params: shop_order_params(email: @email, name: "Down", payment_method: "card"),
         as: :json
-    end
 
-    assert_response :service_unavailable
-    body = response.parsed_body
-    assert_equal "Не удалось связаться с банком. Повторите попытку.", body["error"]
-    assert_equal "payment_gateway_unavailable", body["kind"]
-    assert_equal "DNS", body["reason"]
-    assert_includes body["alternatives"], "sbp"
-    refute_includes body["alternatives"], "cash"
+      assert_response :service_unavailable
+      body = response.parsed_body
+      assert_equal "Не удалось связаться с банком. Повторите попытку.", body["error"]
+      assert_equal "payment_gateway_unavailable", body["kind"]
+      assert_equal "DNS", body["reason"]
+      assert_includes body["alternatives"], "sbp"
+      refute_includes body["alternatives"], "cash"
 
-    ENV["SHOP_SBP_ENABLED"] = "0"
-    Shop::OrderCreator.stub(:new, failing) do
+      ENV["SHOP_SBP_ENABLED"] = "0"
       post "/shop/api/orders?tenant_id=#{@tenant.id}",
         params: shop_order_params(email: @email, name: "Down", payment_method: "card"),
         as: :json
+      assert_empty response.parsed_body["alternatives"]
+    ensure
+      Shop::OrderCreator.define_singleton_method(:new, original)
     end
-    assert_empty response.parsed_body["alternatives"]
   end
 
   private

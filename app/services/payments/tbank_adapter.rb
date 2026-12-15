@@ -10,6 +10,17 @@ module Payments
   #   TBANK_RETURN_URL    — базовый URL приложения для SuccessURL/FailURL
   class TbankAdapter
     class Error < StandardError; end
+
+    # Все адреса API недоступны. reason: DNS, TLS, 5xx, timeout.
+    class Unavailable < Error
+      attr_reader :reason
+
+      def initialize(reason:, message:)
+        @reason = reason.to_s
+        super(message)
+      end
+    end
+
     class ApiError < Error
       attr_reader :error_code, :api_message
       def initialize(error_code:, message:)
@@ -247,6 +258,14 @@ module Payments
       Digest::SHA256.hexdigest(values)
     end
 
+    # Канарейка: подписанный вызов без заказа в нашей базе.
+    def post_signed(action, fields)
+      payload = fields.each_with_object({}) { |(key, value), memo| memo[key.to_s] = value }
+      payload["TerminalKey"] = terminal_key
+      payload["Token"] = build_token(payload)
+      with_circuit_breaker { post_json("#{BASE_URL}/#{action}", payload) }
+    end
+
     private
 
     def shop_return_query(order)
@@ -289,23 +308,7 @@ module Payments
     end
 
     def post_json(url, payload)
-      uri = URI.parse(url)
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = true
-      http.read_timeout = 10
-      http.open_timeout = 5
-
-      request = Net::HTTP::Post.new(uri.path, "Content-Type" => "application/json")
-      request.body = payload.to_json
-
-      response = http.request(request)
-      JSON.parse(response.body)
-    rescue JSON::ParserError => e
-      raise Error, "Не удалось разобрать ответ Т-Банка: #{e.message}"
-    rescue Net::OpenTimeout, Net::ReadTimeout => e
-      raise Error, "Таймаут запроса к Т-Банку: #{e.message}"
-    rescue SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, EOFError, OpenSSL::SSL::SSLError => e
-      raise Error, "Ошибка связи с Т-Банком: #{e.message}"
+      Payments::TbankHttp.deliver(url, payload)
     end
   end
 end

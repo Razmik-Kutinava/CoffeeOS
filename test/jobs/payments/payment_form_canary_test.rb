@@ -54,17 +54,18 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
 
   test "job runs the canary and stays quiet when disabled" do
     called = 0
-    probe = -> { called += 1 }
-    Payments::PaymentFormCanary.stub(:call, probe) do
+    original = Payments::PaymentFormCanary.method(:call)
+    Payments::PaymentFormCanary.define_singleton_method(:call) { called += 1 }
+    begin
       Payments::PaymentFormCanaryJob.perform_now
-    end
-    assert_equal 1, called
+      assert_equal 1, called
 
-    ENV["PAYMENT_CANARY"] = "0"
-    Payments::PaymentFormCanary.stub(:call, probe) do
+      ENV["PAYMENT_CANARY"] = "0"
       Payments::PaymentFormCanaryJob.perform_now
+      assert_equal 1, called
+    ensure
+      Payments::PaymentFormCanary.define_singleton_method(:call, original)
     end
-    assert_equal 1, called
   end
 
   private

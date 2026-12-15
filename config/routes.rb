@@ -16,6 +16,7 @@ Rails.application.routes.draw do
 
   get "/payment/success", to: "payment_returns#success"
   get "/payment/fail", to: "payment_returns#fail"
+  get "/pay/:order_id", to: "shop/pays#show", as: :shop_card_pay
 
   # #82 Патч_1 — SMS short link → shop order deep link
   get "/o/:order_hash", to: "shop/order_short_links#show", as: :order_short_link

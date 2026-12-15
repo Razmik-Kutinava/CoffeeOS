@@ -59,7 +59,7 @@
   import { paymentMethodLoadErrorMessage } from "../lib/paymentMethodI18n.js"
   import { clearSubscriptionOfferCtaCache } from "../lib/subscriptionOfferCta.js"
   import { initSbpPayment, beginSbpBankRedirect } from "../lib/shopSbpPay.js"
-  import { beginCardBankRedirect, paymentFormUnavailableError } from "../lib/shopCardBankPay.js"
+  import { beginCardBankRedirect, paymentGatewayDownMessage } from "../lib/shopCardBankPay.js"
   import {
     chargeSbpAutopay,
     createSbpAutopayFsm,
@@ -668,14 +668,9 @@
           return payload
         })
         saveGuestOrderSession(orderRes.order_id, orderRes.reconnect_token)
-        const paymentUrl = orderRes.payment_url
-        if (!paymentUrl) {
-          throw paymentFormUnavailableError("", "form_load_failed")
-        }
         beginCardBankRedirect({
           orderId: orderRes.order_id,
-          paymentUrl,
-          navigate: push
+          location: window.location
         })
         return
       }
@@ -734,6 +729,13 @@
         savedCard: res.saved_card
       })
     } catch (e) {
+      if (e?.body?.kind === "payment_gateway_unavailable") {
+        if (selectionMode === "new_card") newCardState = formSnapshot
+        payFsmState = PAY_FSM.NET_ERROR
+        payErrorCategory = null
+        sheetInlineError = paymentGatewayDownMessage(e.body)
+        return
+      }
       if (e?.kind === "payment_form_unavailable") {
         if (selectionMode === "new_card") newCardState = formSnapshot
         payFsmState = PAY_FSM.BANK_ERROR

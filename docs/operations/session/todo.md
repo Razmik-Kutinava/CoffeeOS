@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | `in_progress` — SPEC: доверие сохранённому PaymentURL, failover API, канарейка. Живой тап ещё не проходил |
+| **Статус** | `in_progress` — локально зелёное. Живой тап, CI и выкат ещё не проходили |
 | **Не ломать** | СБП `qr.nspk.ru` · повторный клик отдаёт тот же сохранённый PaymentURL · legacy FinishAuthorize при `SHOP_NEW_CARD_BANK_FORM=0` · webhook CONFIRMED |
 | **Проверка** | `node --test test/javascript/shop_card_bank_pay_test.mjs` · `ruby bin/rails test test/services/payments/payment_form_redirect_test.rb test/services/payments/tbank_http_test.rb test/services/payments/payment_form_hosts_test.rb test/jobs/payments/payment_form_canary_test.rb test/integration/shop/pay_redirect_test.rb test/integration/shop/payment_form_hosts_test.rb` |
 
@@ -25,10 +25,10 @@
 
 ## Проверка
 
-- [ ] JS: клиент не содержит сырой PaymentURL и не сверяет хост
-- [ ] Rails: чужой https-хост в сохранённом URL → 302 и Sentry «New payment form host»
-- [ ] Rails: первый адрес API недоступен → второй, оплата проходит
-- [ ] Канарейка: смена хоста → Sentry и письмо
+- [x] JS: клиент не содержит сырой PaymentURL и не сверяет хост
+- [x] Rails: чужой https-хост в сохранённом URL → 302 и Sentry «New payment form host»
+- [x] Rails: первый адрес API недоступен → второй, оплата проходит
+- [x] Канарейка: смена хоста → Sentry и письмо
 - [ ] 👤 прод: тап «Картой +» → форма банка → минимальный платёж → возврат. `done` только после этого
 
 # todo — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending

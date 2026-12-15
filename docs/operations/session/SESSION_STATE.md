@@ -4,11 +4,12 @@
 
 **Дата:** 2026-12-15 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
-**Субагенты-батч:** last=tbank-online-allowlist 2026-12-14 · tasks_since=0 (bugbot low `-inputFormat` не в коммите · security medium+ нет)
+**Субагенты-батч:** last=tbank-online-allowlist 2026-12-14 · tasks_since=1  
+**⚠️ Субагенты:** перед деплоем этой оплаты настаиваем прогнать bugbot+security
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Хосты формы банка из ENV** (2026-12-15) · `in_progress` · push `9db073fc` · список `PAYMENT_FORM_ALLOWED_HOSTS`, чужой хост → «Оплата временно недоступна» + Sentry [1617397](https://llc-manageengine.sentry.io/monitors/alerts/1617397/) | 👤 CI → deploy (перед ним bugbot+security) → живой тап |
+| **Домен формы и API не режет оплату** (2026-12-15) · `in_progress` · серверный 302 `/pay/:id`, новый хост только в Sentry, failover API, канарейка | `/review` → 👤 deploy (перед ним bugbot+security) → живой тап и возврат |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит без пуша · 3 миграции (`phone_verified_at/via` NOT VALID → VALIDATE отдельно, `growth_promo_claims`) + правка старой `20261005` (без backfill) · полный suite PASS · промо на точках выкл. · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Промо-11-только-по-подтверждённому-телефону.md) | 👤 SQL prod «до» → push → CI → миграции → код (апрув) → Point A ручная проверка |
 | **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · на проде `dbeed11b` · CI green · deploy `01M9FEMG…` · Point A smoke/бандл/Sentry PASS · Ruby 3.4.13 + gems CVE · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) · [todo](todo.md) | 👤 live карта (save_card вкл/выкл, FailURL) · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (dry-run) → логи → DRY_RUN=0 |

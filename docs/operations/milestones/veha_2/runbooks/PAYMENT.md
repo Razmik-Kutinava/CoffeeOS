@@ -17,15 +17,39 @@
 | `SHOP_SIMULATE_PAYMENT=1` (default) | Заказ сразу `accepted`, payment `succeeded`, provider `shop` |
 | `SHOP_SIMULATE_PAYMENT=0` | card/sbp → `pending_payment`, payment `pending` — **ждёт callback** |
 
-### Хосты формы банка (`PAYMENT_FORM_ALLOWED_HOSTS`)
+### Форма банка: доверяем ответу API, не имени хоста
 
-Точные хосты через запятую, без масок. Пусто — список в `Payments::PaymentFormHosts::DEFAULT_HOSTS` (`pay.tbank-online.com` и прежние `pay.tbank.ru`, `securepay.tinkoff.ru`, `www.tbank.ru`, `tcsbank.ru`, `tbank-online.com`). Заданное значение **заменяет** список целиком, поэтому старые хосты нужно перечислить, если они ещё нужны.
+Адрес формы (`PaymentURL`) приходит сервер-к-серверу после Init. Браузер его не видит. Тап «Картой +» открывает `/pay/:order_id`, сервер отвечает 302 на сохранённый адрес. Проверяем только https, отсутствие логина/пароля в URL и длину. Хост по списку оплату не останавливает.
 
-Читает только `Payments::PaymentFormHosts`. Витрина берёт список из meta `payment-form-allowed-hosts` на каждом заходе на `/shop` (service worker — network first). Смена Fly secret + рестарт машины, без новой сборки JS. CSP `frame-src` / `connect-src` для этих хостов собирается при старте процесса из того же списка.
+`PAYMENT_FORM_EXTRA_HOSTS` **добавляется** к встроенному списку (`pay.tbank-online.com`, `pay.tbank.ru`, `securepay.tinkoff.ru`, `www.tbank.ru`, `tcsbank.ru`, `tbank-online.com`). Опечатка в переменной не выкидывает рабочие хосты. `PAYMENT_FORM_ALLOWED_HOSTS` больше не читается.
 
-Чужой хост или пустой PaymentURL: покупатель видит «Оплата временно недоступна», редиректа нет. Сервер шлёт в Sentry сообщение `Payment form unavailable`, теги `component` (`shopCardBankPay` или `tbankPayment`) и `host`. Полный URL в событие не кладётся.
+`PAYMENT_FORM_STRICT=true` (по умолчанию выключен) запрещает хост вне встроенного списка и extra. Включать только вручную.
 
-Алерт (создан, production, проект `ruby`): [CoffeeOS: payment form host rejected](https://llc-manageengine.sentry.io/monitors/alerts/1617397/). Фильтр message contains `Payment form unavailable`, триггер first seen + regression, письмо issue owners, не чаще раза в 5 минут. Новый хост — отдельный issue (fingerprint `payment-form-unavailable` + component + host).
+Новый хост пишется в `payment_form_hosts_seen` и уходит в Sentry как `New payment form host` (тег `host`, без полного URL). Оплата при этом проходит.
+
+Форма больше не в iframe: точные хосты формы убраны из `frame-src` и `connect-src`.
+
+### Если все адреса API недоступны
+
+Покупатель видит «Не удалось связаться с банком. Повторите попытку.» и кнопку повтора. СБП упоминается, только если `SHOP_SBP_ENABLED` не `0`. Оплату при получении не предлагаем: онлайн она не подключена.
+
+Sentry: `Payment API unavailable`, теги `component=tbankApi` и `reason` (`DNS`, `TLS`, `5xx`, `timeout`).
+
+`PAYMENT_API_BASE_URLS` — адреса API через запятую, по порядку. Пусто — `https://securepay.tinkoff.ru/v2`. Ошибка DNS, TLS, таймаут или 5xx: следующий адрес. Адрес с тремя ошибками подряд пропускается на 60 секунд. Проверка TLS не отключается. Корни Минцифры лежат в `config/certs/` и ставятся в образ (`Dockerfile`).
+
+### Канарейка
+
+`Payments::PaymentFormCanaryJob` каждые 15 минут (production): Init на минимальную сумму и сразу Cancel, затем DNS и срок сертификата хоста формы и API. Новый хост, ошибка DNS или TLS — Sentry и письмо на `PAYMENT_ALERT_EMAIL`. Выключить: `PAYMENT_CANARY=0`.
+
+### Что делать по алерту
+
+1. **New payment form host.** Открыть событие, смотреть тег `host`. Оплату не останавливать. Если хост похож на банк — ничего. Если хост чужой — `PAYMENT_FORM_STRICT=true` и рестарт, затем разобрать, откуда в заказе взялся URL.
+2. **Payment API unavailable / DNS.** Проверить резолв хоста из `PAYMENT_API_BASE_URLS`. Если первый адрес мёртв, поставить живой вторым или первым и рестарт.
+3. **Payment API unavailable / TLS.** Не выключать проверку сертификата. Сверить срок сертификата и что в образе есть `config/certs/russian_trusted_root_ca.crt` и `russian_trusted_sub_ca.crt`.
+4. **Payment API unavailable / 5xx или timeout.** Смотреть статус банка. Повтор покупателя сам пойдёт на следующий адрес, если он задан.
+5. **Payment form canary (письмо).** То же, что пункт 1–3, но это сработало до покупателя. Ответить на письмо не нужно: правка — в переменных или в сертификатах.
+
+Старый алерт [CoffeeOS: payment form host rejected](https://llc-manageengine.sentry.io/monitors/alerts/1617397/) ловит `Payment form unavailable`. Он остаётся для строгого режима. Для нового хоста нужен отдельный фильтр message contains `New payment form host`.
 
 **Код:** `Shop::OrderCreator`, `Callbacks::PaymentStatusUpdater`, `Callbacks::EventsController#payment`.
 

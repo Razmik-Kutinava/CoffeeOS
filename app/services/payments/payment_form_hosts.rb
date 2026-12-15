@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
 module Payments
-  # Единственное чтение PAYMENT_FORM_ALLOWED_HOSTS.
-  # Точные хосты, без масок. Пустое значение = DEFAULT_HOSTS.
-  # Заданное значение заменяет список целиком.
+  # Встроенный список плюс PAYMENT_FORM_EXTRA_HOSTS.
+  # Extra добавляется, а не заменяет список: опечатка не гасит оплату.
+  # PAYMENT_FORM_STRICT=true блокирует незнакомый хост. По умолчанию выключен.
   module PaymentFormHosts
-    ENV_KEY = "PAYMENT_FORM_ALLOWED_HOSTS"
+    EXTRA_ENV_KEY = "PAYMENT_FORM_EXTRA_HOSTS"
+    ENV_KEY = EXTRA_ENV_KEY
 
-    # Хосты, которые форма уже отдавала или которые пропускал прежний список.
-    # pay.tbank-online.com — текущая форма; остальные — чтобы текущая оплата не оборвалась.
     DEFAULT_HOSTS = %w[
       pay.tbank-online.com
       pay.tbank.ru
@@ -20,18 +19,23 @@ module Payments
 
     HOST_RE = /\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\z/
     REASONS = %w[host_rejected form_load_failed].freeze
-    COMPONENTS = %w[shopCardBankPay tbankPayment].freeze
+    COMPONENTS = %w[shopCardBankPay tbankPayment paymentFormCanary].freeze
     SENTRY_MESSAGE = "Payment form unavailable"
+    NEW_HOST_MESSAGE = "New payment form host"
 
     module_function
 
     def hosts
-      parsed = parse(ENV[ENV_KEY])
-      (parsed.empty? ? DEFAULT_HOSTS : parsed).freeze
+      (DEFAULT_HOSTS + parse(ENV[EXTRA_ENV_KEY])).uniq.freeze
     end
 
+    # Форма открывается полным переходом, не в iframe. В CSP эти хосты не добавляем.
     def csp_origins
-      hosts.map { |host| "https://#{host}" }
+      []
+    end
+
+    def strict?
+      ActiveModel::Type::Boolean.new.cast(ENV["PAYMENT_FORM_STRICT"])
     end
 
     def allowed?(url)
@@ -54,13 +58,35 @@ module Payments
     end
 
     def report!(host:, reason:, component:, sentry: nil)
-      safe_host = sanitize_host(host)
       safe_reason = REASONS.include?(reason.to_s) ? reason.to_s : "host_rejected"
-      safe_component = COMPONENTS.include?(component.to_s) ? component.to_s : "shopCardBankPay"
-
-      Rails.logger.warn(
-        "[PaymentForm] #{safe_reason} component=#{safe_component} host=#{safe_host}"
+      capture(
+        SENTRY_MESSAGE,
+        host: host,
+        reason: safe_reason,
+        component: component,
+        sentry: sentry,
+        level: :error,
+        fingerprint_prefix: "payment-form-unavailable"
       )
+    end
+
+    def report_new!(host:, sentry: nil)
+      capture(
+        NEW_HOST_MESSAGE,
+        host: host,
+        reason: "new_host",
+        component: "shopCardBankPay",
+        sentry: sentry,
+        level: :warning,
+        fingerprint_prefix: "new-payment-form-host"
+      )
+    end
+
+    def capture(message, host:, reason:, component:, sentry:, level:, fingerprint_prefix:)
+      safe_host = sanitize_host(host)
+      safe_reason = reason.to_s
+      safe_component = COMPONENTS.include?(component.to_s) ? component.to_s : "shopCardBankPay"
+      Rails.logger.warn("[PaymentForm] #{message} component=#{safe_component} host=#{safe_host}")
 
       sink = sentry
       if sink.nil? && defined?(Sentry) && Sentry.respond_to?(:initialized?) && Sentry.initialized?
@@ -69,11 +95,11 @@ module Payments
       return unless sink
 
       sink.capture_message(
-        SENTRY_MESSAGE,
-        level: :error,
+        message,
+        level: level,
         tags: { component: safe_component, host: safe_host },
         extra: { reason: safe_reason },
-        fingerprint: [ "payment-form-unavailable", safe_component, safe_host ]
+        fingerprint: [ fingerprint_prefix, safe_component, safe_host ]
       )
     rescue StandardError => e
       Rails.logger.warn("[PaymentForm] sentry report failed: #{e.class}")
@@ -99,6 +125,6 @@ module Payments
       normalized = normalize_token(host)
       normalized.presence || "unknown"
     end
-    private_class_method :parse, :normalize_token, :sanitize_host
+    private_class_method :parse, :normalize_token, :sanitize_host, :capture
   end
 end

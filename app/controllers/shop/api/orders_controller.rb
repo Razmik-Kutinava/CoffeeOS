@@ -15,6 +15,14 @@ module Shop
         order = creator.call!(order_params.to_h.symbolize_keys)
         Rails.logger.info("[Shop::Order] Order created: #{order.id}, total: #{order.final_amount}, status: #{order.status}")
         render json: order_create_json(order, creator)
+      rescue Payments::TbankAdapter::Unavailable => e
+        render json: {
+          error: "Не удалось связаться с банком. Повторите попытку.",
+          status: 503,
+          kind: "payment_gateway_unavailable",
+          reason: e.reason,
+          alternatives: Shop::PaymentConfig.connected_alternatives
+        }, status: :service_unavailable
       rescue Shop::OrderCreator::Error => e
         Rails.logger.error("[Shop::Order] Failed to create order: #{e.message}")
         render json: { error: e.message, status: 422 }, status: :unprocessable_entity
@@ -196,14 +204,17 @@ module Shop
       private
 
       def order_create_json(order, creator)
+        bank_form = Shop::PaymentConfig.new_card_bank_form? &&
+          order_params[:payment_method].to_s.downcase == "card"
         payload = {
           order_id: order.id,
           total: order.final_amount.to_f,
           discount: order.discount_amount.to_f,
           status: order.status,
-          payment_url: creator.payment_url,
+          payment_url: bank_form ? nil : creator.payment_url,
           reconnect_token: Shop::GuestOrderReconnect.token_for(order)
         }
+        payload.delete(:payment_url) if bank_form
 
         if creator.provider_payment_id.present?
           payload[:provider_payment_id] = creator.provider_payment_id

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_183000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -281,7 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
     t.datetime "updated_at", null: false
     t.index ["order_id"], name: "idx_growth_promo_claims_order_id"
     t.index ["phone_digest"], name: "idx_growth_promo_claims_phone_digest", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['reserved'::character varying, 'consumed'::character varying]::text[])", name: "chk_growth_promo_claims_status"
+    t.check_constraint "status::text = ANY (ARRAY['reserved'::character varying::text, 'consumed'::character varying::text])", name: "chk_growth_promo_claims_status"
   end
 
   create_table "ingredient_tenant_stocks", id: :uuid, default: -> { "gen_random_uuid()" }, comment: "Остатки ингредиентов по точкам", force: :cascade do |t|
@@ -471,7 +471,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
     t.index ["is_active"], name: "index_mobile_customers_on_is_active"
     t.index ["phone"], name: "index_mobile_customers_on_phone", unique: true
     t.index ["telegram_chat_id"], name: "idx_mobile_customers_telegram_chat_id", unique: true, where: "(telegram_chat_id IS NOT NULL)"
-    t.check_constraint "phone_verified_via IS NULL OR (phone_verified_via::text = ANY (ARRAY['callcheck'::character varying, 'sms'::character varying]::text[]))", name: "chk_mobile_customers_phone_verified_via"
+    t.check_constraint "phone_verified_via IS NULL OR (phone_verified_via::text = ANY (ARRAY['callcheck'::character varying::text, 'sms'::character varying::text]))", name: "chk_mobile_customers_phone_verified_via"
   end
 
   create_table "mobile_otp_codes", id: :uuid, default: -> { "gen_random_uuid()" }, comment: "OTP коды для авторизации в мобильном приложении", force: :cascade do |t|
@@ -714,6 +714,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
     t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_organizations_on_slug", unique: true
+  end
+
+  create_table "payment_form_hosts_seen", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "host", null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.integer "count", default: 0, null: false
+    t.index ["host"], name: "index_payment_form_hosts_seen_on_host", unique: true
   end
 
   create_table "payment_polling_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, comment: "Попытки опроса статуса платежа у провайдера", force: :cascade do |t|
@@ -1350,7 +1358,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120200) do
     t.index ["customer_id"], name: "idx_subscriptions_customer"
     t.index ["plan_id"], name: "idx_subscriptions_plan"
     t.check_constraint "drinks_used_this_period >= 0", name: "chk_subscriptions_drinks_used"
-    t.check_constraint "offer_channel IS NULL OR (offer_channel::text = ANY (ARRAY['banner'::character varying, 'lk'::character varying, 'push'::character varying]::text[]))", name: "chk_subscriptions_offer_channel"
+    t.check_constraint "offer_channel IS NULL OR (offer_channel::text = ANY (ARRAY['banner'::character varying::text, 'lk'::character varying::text, 'push'::character varying::text]))", name: "chk_subscriptions_offer_channel"
     t.check_constraint "status::text = ANY (ARRAY['pending'::text, 'active'::text, 'canceled'::text, 'past_due'::text])", name: "chk_subscriptions_status"
   end
 

@@ -64,6 +64,17 @@ module Shop
       ENV["TBANK_TERMINAL_KEY"].presence
     end
 
+    # СБП есть в договоре витрины. Оплата при получении онлайн не подключена.
+    def sbp_connected?
+      ActiveModel::Type::Boolean.new.cast(ENV.fetch("SHOP_SBP_ENABLED", "1"))
+    end
+
+    def connected_alternatives
+      methods = []
+      methods << "sbp" if sbp_connected?
+      methods
+    end
+
     def client_json
       {
         simulate: simulate?,
