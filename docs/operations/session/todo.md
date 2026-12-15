@@ -1,12 +1,35 @@
-﻿# todo — Хосты формы банка (in_progress)
+﻿# todo — Оплата не ломается при смене домена формы или API Т-Банка
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | `in_progress` — список в `PAYMENT_FORM_ALLOWED_HOSTS`, живой платёж ещё не проходил |
-| **Не ломать** | текущий редирект «Картой +» на `pay.tbank-online.com` · СБП `nspk.ru` · legacy FinishAuthorize при флаге 0 |
-| **Проверка** | `node --test test/javascript/shop_card_bank_pay_test.mjs` · `ruby bin/rails test test/services/payments/payment_form_hosts_test.rb test/integration/shop/payment_form_hosts_test.rb` |
+| **Статус** | `in_progress` — SPEC: доверие сохранённому PaymentURL, failover API, канарейка. Живой тап ещё не проходил |
+| **Не ломать** | СБП `qr.nspk.ru` · повторный клик отдаёт тот же сохранённый PaymentURL · legacy FinishAuthorize при `SHOP_NEW_CARD_BANK_FORM=0` · webhook CONFIRMED |
+| **Проверка** | `node --test test/javascript/shop_card_bank_pay_test.mjs` · `ruby bin/rails test test/services/payments/payment_form_redirect_test.rb test/services/payments/tbank_http_test.rb test/services/payments/payment_form_hosts_test.rb test/jobs/payments/payment_form_canary_test.rb test/integration/shop/pay_redirect_test.rb test/integration/shop/payment_form_hosts_test.rb` |
 
-Дальше: CI → deploy (перед ним bugbot+security) → Point A тап «Картой +».
+## Файлы (ожидаемо)
+
+- `app/services/payments/payment_form_hosts.rb` — extra-хосты добавляются к встроенному списку; strict выключен
+- `app/services/payments/payment_form_redirect.rb` — https, без userinfo, длина; новый хост → Sentry, не блок
+- `app/services/payments/tbank_http.rb` — список API, failover, circuit breaker, TLS verify
+- `app/controllers/shop/pays_controller.rb` — `GET /pay/:order_id` → 302 на сохранённый PaymentURL
+- `app/frontend/lib/shopCardBankPay.js` — тап ведёт на `/pay/:id`, без сырого URL и без сверки хоста
+- `app/jobs/payments/payment_form_canary_job.rb` — каждые 15 минут: хост, DNS, срок TLS, письмо
+- `docs/operations/milestones/veha_2/runbooks/PAYMENT.md` — что делать по каждому алерту
+
+## Не ломать
+
+- СБП (deep link `nspk.ru`, не форма карты)
+- Повторный «Картой +» не затирает первый PaymentURL, пока срок формы жив
+- `SHOP_NEW_CARD_BANK_FORM=0` — FinishAuthorize, без редиректа на форму
+- Webhook `CONFIRMED` по-прежнему переводит заказ в оплату
+
+## Проверка
+
+- [ ] JS: клиент не содержит сырой PaymentURL и не сверяет хост
+- [ ] Rails: чужой https-хост в сохранённом URL → 302 и Sentry «New payment form host»
+- [ ] Rails: первый адрес API недоступен → второй, оплата проходит
+- [ ] Канарейка: смена хоста → Sentry и письмо
+- [ ] 👤 прод: тап «Картой +» → форма банка → минимальный платёж → возврат. `done` только после этого
 
 # todo — Новая карта через форму банка Т-Банка (PaymentURL) + автоотмена pending
 

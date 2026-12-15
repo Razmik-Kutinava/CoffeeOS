@@ -4,19 +4,19 @@ require "test_helper"
 
 class Payments::PaymentFormHostsTest < ActiveSupport::TestCase
   setup do
-    @previous = ENV[Payments::PaymentFormHosts::ENV_KEY]
+    @previous = ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY]
   end
 
   teardown do
     if @previous.nil?
-      ENV.delete(Payments::PaymentFormHosts::ENV_KEY)
+      ENV.delete(Payments::PaymentFormHosts::EXTRA_ENV_KEY)
     else
-      ENV[Payments::PaymentFormHosts::ENV_KEY] = @previous
+      ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY] = @previous
     end
   end
 
   test "default list keeps the current payment form hosts" do
-    ENV.delete(Payments::PaymentFormHosts::ENV_KEY)
+    ENV.delete(Payments::PaymentFormHosts::EXTRA_ENV_KEY)
 
     assert_equal Payments::PaymentFormHosts::DEFAULT_HOSTS, Payments::PaymentFormHosts.hosts
     assert_includes Payments::PaymentFormHosts.hosts, "pay.tbank-online.com"
@@ -27,22 +27,25 @@ class Payments::PaymentFormHostsTest < ActiveSupport::TestCase
   end
 
   test "blank env keeps the default list" do
-    ENV[Payments::PaymentFormHosts::ENV_KEY] = " , "
+    ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY] = " , "
 
     assert_equal Payments::PaymentFormHosts::DEFAULT_HOSTS, Payments::PaymentFormHosts.hosts
   end
 
-  test "env replaces the list with exact hosts and ignores masks" do
-    ENV[Payments::PaymentFormHosts::ENV_KEY] = " Pay.Example.test , *.tbank.ru, https://other.example/path "
+  test "extra hosts are added to the builtin list and masks are ignored" do
+    ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY] = " Pay.Example.test , *.tbank.ru, https://other.example/path "
 
-    assert_equal %w[pay.example.test other.example], Payments::PaymentFormHosts.hosts
+    assert_includes Payments::PaymentFormHosts.hosts, "pay.tbank-online.com"
+    assert_includes Payments::PaymentFormHosts.hosts, "pay.example.test"
+    assert_includes Payments::PaymentFormHosts.hosts, "other.example"
+    refute_includes Payments::PaymentFormHosts.hosts, "*.tbank.ru"
+    assert Payments::PaymentFormHosts.allowed?("https://pay.tbank-online.com/form")
     assert Payments::PaymentFormHosts.allowed?("https://pay.example.test/pay")
-    refute Payments::PaymentFormHosts.allowed?("https://pay.tbank-online.com/form")
     refute Payments::PaymentFormHosts.allowed?("https://foo.pay.example.test/pay")
   end
 
   test "rejects http, userinfo and spoofed hosts" do
-    ENV.delete(Payments::PaymentFormHosts::ENV_KEY)
+    ENV.delete(Payments::PaymentFormHosts::EXTRA_ENV_KEY)
 
     refute Payments::PaymentFormHosts.allowed?("http://pay.tbank.ru/abc")
     refute Payments::PaymentFormHosts.allowed?("https://user@pay.tbank.ru/abc")
@@ -51,10 +54,10 @@ class Payments::PaymentFormHostsTest < ActiveSupport::TestCase
     refute Payments::PaymentFormHosts.allowed?("https://foo.tbank.ru/pay")
   end
 
-  test "csp origins are https exact hosts from the same list" do
-    ENV[Payments::PaymentFormHosts::ENV_KEY] = "pay.example.test"
+  test "payment form hosts are not framed: csp origins stay empty" do
+    ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY] = "pay.example.test"
 
-    assert_equal [ "https://pay.example.test" ], Payments::PaymentFormHosts.csp_origins
+    assert_equal [], Payments::PaymentFormHosts.csp_origins
   end
 
   test "report sends sentry tags for component and host without the url path" do

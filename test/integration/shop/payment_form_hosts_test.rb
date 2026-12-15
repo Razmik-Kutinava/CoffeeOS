@@ -7,40 +7,28 @@ class Shop::PaymentFormHostsPageTest < ActionDispatch::IntegrationTest
 
   setup do
     @tenant = create_tenant!(slug: "pay-hosts-#{SecureRandom.hex(3)}")
-    @previous = ENV[Payments::PaymentFormHosts::ENV_KEY]
-    ENV.delete(Payments::PaymentFormHosts::ENV_KEY)
+    @previous = ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY]
+    ENV.delete(Payments::PaymentFormHosts::EXTRA_ENV_KEY)
   end
 
   teardown do
     if @previous.nil?
-      ENV.delete(Payments::PaymentFormHosts::ENV_KEY)
+      ENV.delete(Payments::PaymentFormHosts::EXTRA_ENV_KEY)
     else
-      ENV[Payments::PaymentFormHosts::ENV_KEY] = @previous
+      ENV[Payments::PaymentFormHosts::EXTRA_ENV_KEY] = @previous
     end
   end
 
-  test "shop page exposes the runtime host list and CSP allows the payment form" do
+  test "shop page does not publish payment form hosts and CSP does not frame them" do
     get "/shop?tenant_id=#{@tenant.id}"
 
     assert_response :success
-    assert_includes response.body, 'name="payment-form-allowed-hosts"'
-    assert_includes response.body, "pay.tbank-online.com"
-    assert_includes response.body, "pay.tbank.ru"
+    refute_includes response.body, 'name="payment-form-allowed-hosts"'
 
     frame_src = csp_directive("frame-src")
     connect_src = csp_directive("connect-src")
-    assert_includes frame_src, "https://pay.tbank-online.com"
-    assert_includes connect_src, "https://pay.tbank-online.com"
-  end
-
-  test "shop page meta follows the env list without a code change" do
-    ENV[Payments::PaymentFormHosts::ENV_KEY] = "pay.switched.example"
-
-    get "/shop?tenant_id=#{@tenant.id}"
-
-    assert_response :success
-    tag = css_select('meta[name="payment-form-allowed-hosts"]').first
-    assert_equal "pay.switched.example", tag["content"]
+    refute_includes frame_src, "https://pay.tbank-online.com"
+    refute_includes connect_src, "https://pay.tbank-online.com"
   end
 
   test "form event reports the rejected host" do

@@ -107,7 +107,8 @@ class Shop::Api::QaSection23Stage5E2eTest < ActionDispatch::IntegrationTest
       body = JSON.parse(sess.response.body)
       assert_equal 200, sess.response.status, body.inspect
       assert_equal "pending_payment", body["status"]
-      assert body["payment_url"].present?
+      assert body["payment_url"].blank?
+      refute_includes sess.response.body, "stage5-test"
       order_id = body["order_id"]
 
       sess.get "/shop/api/cart", headers: shop_headers
