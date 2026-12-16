@@ -24,6 +24,7 @@ production:
     schedule: every 10 minutes
   payment_form_canary:
     class: Payments::PaymentFormCanaryJob
+    # Тик 15 минут. Реальный интервал — PAYMENT_CANARY_INTERVAL_MINUTES (по умолчанию 60).
     schedule: every 15 minutes
   channel_order_stats:
     class: Analytics::ChannelOrderStatsJob

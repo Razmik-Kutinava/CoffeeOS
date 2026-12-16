@@ -6,8 +6,13 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
   setup do
     @alert = ENV["PAYMENT_ALERT_EMAIL"]
     @canary = ENV["PAYMENT_CANARY"]
+    @interval = ENV["PAYMENT_CANARY_INTERVAL_MINUTES"]
+    @light = ENV["PAYMENT_CANARY_LIGHT"]
     ENV["PAYMENT_ALERT_EMAIL"] = "ops@example.com"
     ENV.delete("PAYMENT_CANARY")
+    ENV.delete("PAYMENT_CANARY_INTERVAL_MINUTES")
+    ENV.delete("PAYMENT_CANARY_LIGHT")
+    Payments::CacheCounter.delete(Payments::PaymentFormCanary::LAST_RUN_KEY)
     PaymentFormHostSeen.delete_all
     ActionMailer::Base.deliveries.clear
   end
@@ -15,6 +20,9 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
   teardown do
     restore_env("PAYMENT_ALERT_EMAIL", @alert)
     restore_env("PAYMENT_CANARY", @canary)
+    restore_env("PAYMENT_CANARY_INTERVAL_MINUTES", @interval)
+    restore_env("PAYMENT_CANARY_LIGHT", @light)
+    Payments::CacheCounter.delete(Payments::PaymentFormCanary::LAST_RUN_KEY)
   end
 
   test "a new payment form host alerts sentry and sends mail without the url" do
@@ -49,6 +57,43 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
 
     reasons = calls.map { |_message, opts| opts[:tags][:reason] }
     assert_includes reasons, "DNS"
+    assert_match(/DNS/, ActionMailer::Base.deliveries.last.subject)
+  end
+
+  test "default interval is one hour and a fresh run is skipped until it is due" do
+    assert_equal 60, Payments::PaymentFormCanary.interval_minutes
+
+    Payments::PaymentFormCanary.mark_ran!
+    called = 0
+    original = Payments::PaymentFormCanary.method(:call)
+    Payments::PaymentFormCanary.define_singleton_method(:call) { called += 1 }
+    begin
+      Payments::PaymentFormCanaryJob.perform_now
+      assert_equal 0, called
+    ensure
+      Payments::PaymentFormCanary.define_singleton_method(:call, original)
+    end
+  end
+
+  test "light mode checks known hosts and does not init a payment" do
+    ENV["PAYMENT_CANARY_LIGHT"] = "1"
+    calls = []
+    created = 0
+    original = Payments::TbankCanaryProbe.method(:new)
+    Payments::TbankCanaryProbe.define_singleton_method(:new) { created += 1 }
+    begin
+      Payments::PaymentFormCanary.call(
+        dns: ->(host) { host == "pay.tbank-online.com" ? "DNS" : nil },
+        tls: ->(_host) { nil },
+        sentry: sink(calls)
+      )
+    ensure
+      Payments::TbankCanaryProbe.define_singleton_method(:new, original)
+    end
+
+    assert_equal 0, created
+    hosts = calls.map { |_message, opts| opts[:tags][:host] }
+    assert_equal [ "pay.tbank-online.com" ], hosts.uniq
     assert_match(/DNS/, ActionMailer::Base.deliveries.last.subject)
   end
 

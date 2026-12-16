@@ -2,9 +2,39 @@
 
 module Payments
   # Раннее предупреждение: хост формы, DNS и TLS — до первого покупателя.
+  # PAYMENT_CANARY_INTERVAL_MINUTES — как часто выполнять (по умолчанию 60).
+  # Планировщик тикает каждые 15 минут и пропускает запуск, пока интервал не вышел.
+  # PAYMENT_CANARY_LIGHT=1 — только DNS и сертификат известных хостов, без Init.
   class PaymentFormCanary
+    LAST_RUN_KEY = "payment_form_canary:last_run"
+    DEFAULT_INTERVAL_MINUTES = 60
+    MIN_INTERVAL_MINUTES = 15
+    HostCheck = Struct.new(:host, :new_host)
+
     def self.call(probe: nil, dns: nil, tls: nil, sentry: nil)
       new(probe: probe, dns: dns, tls: tls, sentry: sentry).call
+    end
+
+    def self.interval_minutes
+      minutes = Integer(ENV.fetch("PAYMENT_CANARY_INTERVAL_MINUTES", DEFAULT_INTERVAL_MINUTES.to_s))
+      minutes < MIN_INTERVAL_MINUTES ? MIN_INTERVAL_MINUTES : minutes
+    rescue ArgumentError, TypeError
+      DEFAULT_INTERVAL_MINUTES
+    end
+
+    def self.light?
+      ActiveModel::Type::Boolean.new.cast(ENV.fetch("PAYMENT_CANARY_LIGHT", "0"))
+    end
+
+    def self.due?(now: Time.current)
+      last = CacheCounter.read(LAST_RUN_KEY)
+      return true if last.zero?
+
+      now.to_i >= last + interval_minutes.minutes.to_i
+    end
+
+    def self.mark_ran!(now: Time.current)
+      CacheCounter.write(LAST_RUN_KEY, now.to_i, expires_in: 2.days)
     end
 
     def initialize(probe:, dns:, tls:, sentry:)
@@ -15,6 +45,8 @@ module Payments
     end
 
     def call
+      return check_known_hosts if light_without_probe?
+
       url = probe_url
       result = PaymentFormRedirect.call(url, sentry: @sentry)
       reasons = problems_for(result.host)
@@ -28,6 +60,24 @@ module Payments
     end
 
     private
+
+    def light_without_probe?
+      @probe.nil? && self.class.light?
+    end
+
+    def check_known_hosts
+      hosts.each do |host|
+        reasons = problems_for(host)
+        reasons.each { |reason| report_reason(reason, host) }
+        deliver_mail(HostCheck.new(host, false), reasons) if reasons.any?
+      end
+      nil
+    end
+
+    def hosts
+      api_hosts = TbankHttp.base_urls.filter_map { |base| URI.parse(base).host }
+      (PaymentFormHosts.hosts + api_hosts).uniq
+    end
 
     def probe_url
       return @probe.call if @probe
