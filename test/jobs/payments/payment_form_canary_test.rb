@@ -97,6 +97,56 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
     assert_match(/DNS/, ActionMailer::Base.deliveries.last.subject)
   end
 
+  test "full run reports api host problems under the api host" do
+    calls = []
+    Payments::PaymentFormCanary.call(
+      probe: -> { "https://pay.tbank-online.com/form" },
+      dns: ->(host) { host == "securepay.tinkoff.ru" ? "DNS" : nil },
+      tls: ->(_host) { nil },
+      sentry: sink(calls)
+    )
+
+    dns_hosts = calls
+      .select { |_message, opts| opts[:tags][:reason] == "DNS" }
+      .map { |_message, opts| opts[:tags][:host] }
+    assert_equal [ "securepay.tinkoff.ru" ], dns_hosts
+    assert_match(/securepay\.tinkoff\.ru/, ActionMailer::Base.deliveries.last.body.decoded)
+  end
+
+  test "api host check still runs when init probe raises" do
+    calls = []
+    Payments::PaymentFormCanary.call(
+      probe: -> { raise Payments::TbankAdapter::Unavailable.new(reason: "DNS", message: "down") },
+      dns: ->(host) { host == "securepay.tinkoff.ru" ? "DNS" : nil },
+      tls: ->(_host) { nil },
+      sentry: sink(calls)
+    )
+
+    reasons = calls.map { |_message, opts| opts[:tags][:reason] }
+    hosts = calls.map { |_message, opts| opts[:tags][:host] }
+    assert_includes reasons, "Init"
+    assert_includes reasons, "DNS"
+    assert_includes hosts, "securepay.tinkoff.ru"
+  end
+
+  test "job marks ran before the canary so a hung run skips the next tick" do
+    order = []
+    original_due = Payments::PaymentFormCanary.method(:due?)
+    original_mark = Payments::PaymentFormCanary.method(:mark_ran!)
+    original_call = Payments::PaymentFormCanary.method(:call)
+    Payments::PaymentFormCanary.define_singleton_method(:due?) { true }
+    Payments::PaymentFormCanary.define_singleton_method(:mark_ran!) { order << :mark }
+    Payments::PaymentFormCanary.define_singleton_method(:call) { order << :call }
+    begin
+      Payments::PaymentFormCanaryJob.perform_now
+      assert_equal [ :mark, :call ], order
+    ensure
+      Payments::PaymentFormCanary.define_singleton_method(:due?, original_due)
+      Payments::PaymentFormCanary.define_singleton_method(:mark_ran!, original_mark)
+      Payments::PaymentFormCanary.define_singleton_method(:call, original_call)
+    end
+  end
+
   test "job runs the canary and stays quiet when disabled" do
     called = 0
     original = Payments::PaymentFormCanary.method(:call)

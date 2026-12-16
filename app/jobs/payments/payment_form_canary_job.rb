@@ -8,8 +8,9 @@ module Payments
       return if ENV["PAYMENT_CANARY"] == "0"
       return unless PaymentFormCanary.due?
 
-      PaymentFormCanary.call
+      # Сразу, до долгого DNS/TLS/Init: следующий тик не ставит второй job.
       PaymentFormCanary.mark_ran!
+      PaymentFormCanary.call
     end
   end
 end

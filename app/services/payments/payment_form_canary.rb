@@ -39,23 +39,28 @@ module Payments
 
     def initialize(probe:, dns:, tls:, sentry:)
       @probe = probe
-      @dns = dns || EndpointHealth.method(:dns)
-      @tls = tls || EndpointHealth.method(:tls)
+      @dns = dns
+      @tls = tls
       @sentry = sentry
     end
 
     def call
       return check_known_hosts if light_without_probe?
 
-      url = probe_url
-      result = PaymentFormRedirect.call(url, sentry: @sentry)
-      reasons = problems_for(result.host)
-      TbankHttp.base_urls.each do |base|
-        reasons.concat(problems_for(URI.parse(base).host))
+      result = nil
+      begin
+        url = probe_url
+        result = PaymentFormRedirect.call(url, sentry: @sentry)
+        form_reasons = problems_for(result.host)
+        form_reasons.each { |reason| report_reason(reason, result.host) }
+        deliver_mail(result, form_reasons) if result.new_host || form_reasons.any?
+      rescue StandardError => e
+        Rails.logger.warn("[PaymentCanary] probe/init failed: #{e.class}: #{e.message}")
+        report_reason("Init", "probe")
+      ensure
+        # API-хосты проверяем даже когда Init упал — иначе mark_ran! глушит алерт на час.
+        check_api_hosts
       end
-      reasons.uniq!
-      reasons.each { |reason| report_reason(reason, result.host) }
-      deliver_mail(result, reasons) if result.new_host || reasons.any?
       result
     end
 
@@ -74,9 +79,20 @@ module Payments
       nil
     end
 
+    def check_api_hosts
+      api_hosts.each do |host|
+        reasons = problems_for(host)
+        reasons.each { |reason| report_reason(reason, host) }
+        deliver_mail(HostCheck.new(host, false), reasons) if reasons.any?
+      end
+    end
+
     def hosts
-      api_hosts = TbankHttp.base_urls.filter_map { |base| URI.parse(base).host }
       (PaymentFormHosts.hosts + api_hosts).uniq
+    end
+
+    def api_hosts
+      TbankHttp.base_urls.filter_map { |base| URI.parse(base).host }
     end
 
     def probe_url
@@ -87,10 +103,20 @@ module Payments
     end
 
     def problems_for(host)
+      return EndpointHealth.problems(host) if @dns.nil? && @tls.nil?
+
       found = []
-      found << "DNS" if @dns.call(host) == "DNS"
-      found << "TLS" if @tls.call(host) == "TLS"
+      found << "DNS" if dns_check(host) == "DNS"
+      found << "TLS" if tls_check(host) == "TLS"
       found
+    end
+
+    def dns_check(host)
+      (@dns || EndpointHealth.method(:dns)).call(host)
+    end
+
+    def tls_check(host)
+      (@tls || EndpointHealth.method(:tls)).call(host)
     end
 
     def report_reason(reason, host)

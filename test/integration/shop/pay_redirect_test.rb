@@ -111,8 +111,9 @@ class Shop::PayRedirectTest < ActionDispatch::IntegrationTest
       assert payment.reload.processing?
 
       sess.get "/pay/#{order_id}?tenant_id=#{@tenant.id}"
-      assert_equal 422, sess.response.status, sess.response.body
+      assert_equal 410, sess.response.status, sess.response.body
       refute sess.response.headers["Location"].present?
+      assert_includes sess.response.body, "Заказ отменён"
     end
   end
 
@@ -139,8 +140,38 @@ class Shop::PayRedirectTest < ActionDispatch::IntegrationTest
       )
 
       sess.get "/pay/#{order_id}?tenant_id=#{@tenant.id}"
-      assert_equal 422, sess.response.status, sess.response.body
+      assert_equal 410, sess.response.status, sess.response.body
       refute sess.response.headers["Location"].present?
+      assert_includes sess.response.body, "Время оплаты истекло"
+    end
+  end
+
+  test "authorized or paid order goes to payment-result not the bank form" do
+    open_session do |sess|
+      sess.post "/shop/api/cart/add",
+        headers: shop_tenant_headers(@tenant.id),
+        params: { product_id: @product.id, quantity: 1, selected_modifiers: [] },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      verify_shop_email!(tenant_id: @tenant.id, email: @email, session: sess)
+
+      sess.post "/shop/api/orders",
+        headers: shop_tenant_headers(@tenant.id),
+        params: shop_order_params(email: @email, name: "PaidPay", payment_method: "card"),
+        as: :json
+      body = JSON.parse(sess.response.body)
+      assert_equal 200, sess.response.status, body.inspect
+      order_id = body["order_id"]
+
+      payment = Order.find(order_id).payments.order(created_at: :desc).first
+      payment.update!(status: :processing)
+
+      sess.get "/pay/#{order_id}?tenant_id=#{@tenant.id}"
+      assert_equal 302, sess.response.status
+      location = sess.response.headers["Location"].to_s
+      assert_includes location, "#/payment-result"
+      assert_includes location, "order_id=#{order_id}"
+      refute_includes location, "pay.switched.example"
     end
   end
 

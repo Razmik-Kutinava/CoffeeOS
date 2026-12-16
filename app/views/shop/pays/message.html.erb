@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Оплата</title>
+  </head>
+  <body style="font-family: system-ui, sans-serif; background: #1a1a1a; color: #fff; padding: 2rem;">
+    <p><%= @message %></p>
+    <p>
+      <a href="<%= @shop_tenant ? "/shop?tenant_id=#{@shop_tenant.id}" : "/shop" %>" style="color: #ff8c42;"><%= @link_text %></a>
+    </p>
+  </body>
+</html>
