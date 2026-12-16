@@ -79,6 +79,71 @@ class Shop::PayRedirectTest < ActionDispatch::IntegrationTest
     assert_equal "pay.switched.example", calls.first[:host]
   end
 
+  test "cancelled order with a processing payment does not redirect to the bank form" do
+    open_session do |sess|
+      sess.post "/shop/api/cart/add",
+        headers: shop_tenant_headers(@tenant.id),
+        params: { product_id: @product.id, quantity: 1, selected_modifiers: [] },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      verify_shop_email!(tenant_id: @tenant.id, email: @email, session: sess)
+
+      sess.post "/shop/api/orders",
+        headers: shop_tenant_headers(@tenant.id),
+        params: shop_order_params(email: @email, name: "CancelPay", payment_method: "card"),
+        as: :json
+      body = JSON.parse(sess.response.body)
+      assert_equal 200, sess.response.status, body.inspect
+      order_id = body["order_id"]
+
+      order = Order.find(order_id)
+      payment = order.payments.order(created_at: :desc).first
+      payment.update!(status: :processing)
+      Shop::PaymentFailureJournal.record!(
+        order: order,
+        payment: payment,
+        reason: :guest_order_cancel,
+        source: :customer,
+        details: { trigger: "pay_redirect_test" }
+      )
+      order.reload
+      assert_equal "cancelled", order.status
+      assert payment.reload.processing?
+
+      sess.get "/pay/#{order_id}?tenant_id=#{@tenant.id}"
+      assert_equal 422, sess.response.status, sess.response.body
+      refute sess.response.headers["Location"].present?
+    end
+  end
+
+  test "pay route rejects a stored form after redirect_due_at" do
+    open_session do |sess|
+      sess.post "/shop/api/cart/add",
+        headers: shop_tenant_headers(@tenant.id),
+        params: { product_id: @product.id, quantity: 1, selected_modifiers: [] },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      verify_shop_email!(tenant_id: @tenant.id, email: @email, session: sess)
+
+      sess.post "/shop/api/orders",
+        headers: shop_tenant_headers(@tenant.id),
+        params: shop_order_params(email: @email, name: "ExpiredPay", payment_method: "card"),
+        as: :json
+      body = JSON.parse(sess.response.body)
+      assert_equal 200, sess.response.status, body.inspect
+      order_id = body["order_id"]
+
+      payment = Order.find(order_id).payments.order(created_at: :desc).first
+      payment.update!(
+        provider_data: payment.provider_data.merge("redirect_due_at" => 1.minute.ago.iso8601)
+      )
+
+      sess.get "/pay/#{order_id}?tenant_id=#{@tenant.id}"
+      assert_equal 422, sess.response.status, sess.response.body
+      refute sess.response.headers["Location"].present?
+    end
+  end
+
   test "when every api address is down the buyer gets a retry and only real alternatives" do
     failing = Object.new
     failing.define_singleton_method(:call!) do |*|
