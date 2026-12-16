@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-16 — /review payment-trust: BLOCKED CA-002/003
+
+- Local зона PASS. Bugbot + security по диффу. `/pay` после отмены с `processing` и после `redirect_due_at` всё ещё 302 — RED-тесты `d60f676f`, статус `open`.
+- Entire на HEAD пустой (Grok session ≠ Cursor transcript). Push и deploy — только по апруву после фикса.
+
 ## 2026-12-16 — канарейка формы: раз в час и режим без Init
 
 - Планировщик по-прежнему тикает каждые 15 минут. Выполнение — `PAYMENT_CANARY_INTERVAL_MINUTES`, по умолчанию 60.

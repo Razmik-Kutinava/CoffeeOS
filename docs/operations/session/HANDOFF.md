@@ -5,14 +5,15 @@
 **Дата:** 2026-12-16 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** `/review` доверия PaymentURL (перед push bugbot+security: оплата) → 👤 deploy → тап «Картой +» → минимальный платёж → возврат · #73 G5 live pay  
+**Следующий шаг:** 👤 «чини» CA-002/003 (`/pay` не 302 на cancelled+processing и expired) → Entire → push по апруву → deploy → тап «Картой +» · #73 G5 live pay  
 **Субагенты-батч:** last=tbank-online-allowlist 2026-12-14 · tasks_since=1  
-**⚠️ Субагенты:** перед деплоем этой оплаты настаиваем прогнать bugbot+security  
+**⚠️ Субагенты:** bugbot+security по диффу прогнаны (2026-12-16); перед deploy — ок  
+**crit-audit:** `BLOCKED: 2` · CA-002 / CA-003 · RED `d60f676f`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Домен формы и API не режет оплату** (2026-12-16) · `/pay/:order_id` → 302 на сохранённый PaymentURL · extra-хосты, failover без второго официального адреса, канарейка раз в час и лёгкий режим без Init · **in_progress** до живого тапа | `/review` → 👤 deploy (перед ним bugbot+security) → тап «Картой +» |
+| **Домен формы и API не режет оплату** (2026-12-16) · `/review` **BLOCKED: 2** · CA-002 cancel+processing → 302 · CA-003 expired form → 302 · bugbot 1h+2m · security 1m · **in_progress** | 👤 чини CA → Entire → push (апрув) → deploy → тап «Картой +» |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · push `7633d5e9` · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032166) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306825525) · image `01M9TEM3…` · бандл Point A с подсказкой | 👤 живой тап после allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит **без пуша** (решение владельца) · право = подтверждённый телефон + отметка «сохранить»; резерв `growth_promo_claims`; списание в `PaymentStatusUpdater` при succeeded; TASK_102 backfill/cover сняты; аудит УК `point_campaign_setting_changed` · bugbot 1 medium fixed · security PASS · задача «отмена/возвраты» в ветке не найдена — коммит на `develop` | 👤 push по просьбе · prod: SQL «до» → миграции → код → Point A (звонок/SMS → via, 11 ₽ без сохранения карты, второй заказ без промо, аудит УК) |
 | **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · bugbot 3 medium fixed · security PASS · Ruby 3.4.13 + gems CVE · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48497726778) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/48498351882) · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) | 👤 live карта · автоотмена dry-run |

@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Домен формы и API не режет оплату** (2026-12-16) · `in_progress` · серверный 302 `/pay/:id`, новый хост только в Sentry, failover API, канарейка раз в час (`PAYMENT_CANARY_LIGHT=1` без Init) | `/review` → 👤 deploy (перед ним bugbot+security) → живой тап и возврат |
+| **Домен формы и API не режет оплату** (2026-12-16) · `in_progress` · `/review` **BLOCKED: 2** (CA-002/003: `/pay` после cancel+processing и после `redirect_due_at`) · bugbot+security прогнаны · push без апрува | 👤 «чини» CA-002/003 → Entire attach → push → deploy → живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит без пуша · 3 миграции (`phone_verified_at/via` NOT VALID → VALIDATE отдельно, `growth_promo_claims`) + правка старой `20261005` (без backfill) · полный suite PASS · промо на точках выкл. · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Промо-11-только-по-подтверждённому-телефону.md) | 👤 SQL prod «до» → push → CI → миграции → код (апрув) → Point A ручная проверка |
 | **🚀 Новая карта через форму банка Т-Банка + автоотмена pending** (2026-12-10) · на проде `dbeed11b` · CI green · deploy `01M9FEMG…` · Point A smoke/бандл/Sentry PASS · Ruby 3.4.13 + gems CVE · [MCP](../milestones/veha_2/artifacts/mcp/fly_card_bank_form_2026-12-10/MCP_RESULT.md) · [todo](todo.md) | 👤 live карта (save_card вкл/выкл, FailURL) · Fly secret `SHOP_PENDING_PAYMENT_EXPIRE=1` (dry-run) → логи → DRY_RUN=0 |
