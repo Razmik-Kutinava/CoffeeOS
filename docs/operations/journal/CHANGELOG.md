@@ -11,6 +11,13 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-16 — Fly: payment-trust выкат + light canary
+
+- Push `037e4f66` · CI green · бэкап Neon [49807605539](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49807605539) · deploy image `deployment-01M9ZJ1RJ65XZFP7K2Y75X676G` · таблица `payment_form_hosts_seen` на проде.
+- Secrets: `PAYMENT_CANARY=1`, interval 60, `LIGHT=1`, alert email, `SHOP_NEW_CARD_BANK_FORM=1`. Старой `PAYMENT_FORM_ALLOWED_HOSTS` нет.
+- Канарейка light вручную: job PASS ~2.7s. Тест письма через ActionMailer → localhost:25 отказ (нужен Brevo/SMTP для алертов — отдельно).
+- 👤 Point A: живой тап карты / отмена+/pay / просрочка.
+
 ## 2026-12-16 — /pay: гейт отмены и срока + canary [GREEN]
 
 - `007641e2`: `/pay` 302 только при `pending_payment` + pending-форма + открытый `redirect_due_at` (запас 30 с). Отмена/failed → 410 «Заказ отменён»; срок → 410 «Время оплаты истекло»; AUTHORIZED/`succeeded` → `#/payment-result`.
