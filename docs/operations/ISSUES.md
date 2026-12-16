@@ -6,7 +6,7 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
-| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | `/review` **BLOCKED: 2** · CA-002 cancel+processing → 302 · CA-003 expired form → 302 · RED `d60f676f` · 👤 чини → push (апрув) → deploy → тап «Картой +» → возврат |
+| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | CA-002/003 **fixed** `007641e2` · crit-audit CLEAN · 👤 push (апрув) → migrate `payment_form_hosts_seen` → deploy кода → env → тап «Картой +» → возврат |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |

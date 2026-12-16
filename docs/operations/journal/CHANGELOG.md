@@ -11,9 +11,15 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-16 — /pay: гейт отмены и срока + canary [GREEN]
+
+- `007641e2`: `/pay` 302 только при `pending_payment` + pending-форма + открытый `redirect_due_at` (запас 30 с). Отмена/failed → 410 «Заказ отменён»; срок → 410 «Время оплаты истекло»; AUTHORIZED/`succeeded` → `#/payment-result`.
+- Канарейка проверяет API-хосты даже после падения Init; `mark_ran!` в начале job. EndpointHealth: overall ≥ 2×check, DNS не затирается.
+- CA-002/CA-003 `fixed`. crit-audit CLEAN. Push и deploy — по апруву.
+
 ## 2026-12-16 — /review payment-trust: BLOCKED CA-002/003
 
-- Local зона PASS. Bugbot + security по диффу. `/pay` после отмены с `processing` и после `redirect_due_at` всё ещё 302 — RED-тесты `d60f676f`, статус `open`.
+- Local зона PASS. Bugbot + security по диффу. `/pay` после отмены с `processing` и после `redirect_due_at` всё ещё 302 — RED-тесты `d60f676f`, статус `open` (закрыто GREEN `007641e2`).
 - Entire на HEAD пустой (Grok session ≠ Cursor transcript). Push и deploy — только по апруву после фикса.
 
 ## 2026-12-16 — канарейка формы: раз в час и режим без Init
