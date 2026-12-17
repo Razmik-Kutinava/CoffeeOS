@@ -6,8 +6,8 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
-| Карта: «Оплатить» silent-exit без POST (2026-12-17) | 🔴 | Point A live: шторка открыта, POST `/orders` нет · client early return/disabled без сообщения · тест `checkout_sheet_pay_silent_exit_test.mjs` · ждут апрув: UX + Sentry на каждый exit |
-| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly `01M9ZJ1…` · migrate+secrets light · блокер выше (silent-exit) · алерт-mail: ActionMailer→localhost:25 |
+| Карта: живой тап после pay-gate (2026-12-17) | 🟡 | код локально · ждёт push+deploy · Point A Chrome/PWA: verify→POST /orders · Sentry browser SDK на витрине нет |
+| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly `01M9ZJ1…` · migrate+secrets light · блокер: выкат pay-gate · алерт-mail: ActionMailer→localhost:25 |
 | Промо-подпись «счёт сегодня 11 ₽» при итоге ≤ промо (2026-12-17) | 🟡 | UI `promoEligible` без сравнения с `cartTotalRub` · сервер скидку не даёт · отдельно от silent-exit |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |

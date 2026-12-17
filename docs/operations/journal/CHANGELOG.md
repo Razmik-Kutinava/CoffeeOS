@@ -11,6 +11,14 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-17 — fix: pay-gate «Оплатить» (без silent-exit)
+
+- Ранний выход → понятное сообщение; `not_identity_ready` открывает шаг подтверждения номера.
+- Profile race: игнор ответов, запрошенных до `identityVerifiedAtMs`; ответ после verify — источник правды.
+- Soft-disabled клик → `onPay` / гейт; `disabled={payDisabled}` во всех FSM.
+- Sentry-хук `checkout_pay_blocked` + enum reason, once/session (in-memory + sessionStorage); browser SDK на витрине пока нет.
+- Тест: `checkout_sheet_pay_silent_exit_test.mjs` 17 PASS · bugbot/security PASS · коммит **без push**.
+
 ## 2026-12-17 — Point A: «Оплатить» без POST (расследование)
 
 - Live 07:58 UTC: сессия живая (`cart/add`, `config`, `user/cards` 200), **`POST /shop/api/orders` отсутствует**, orders/payments за окно = 0.

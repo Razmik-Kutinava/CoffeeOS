@@ -55,12 +55,20 @@
           : payFsmLabel(fsmState)
   )
 
+  /** Busy — нативный disabled (клик не нужен). Soft disabled (!canPay и т.п.) — клик → onPay, родитель покажет причину. */
+  const hardDisabled = $derived(busy && fsmState !== PAY_FSM.CLIENT_ERROR)
+
   function handleClick() {
-    if (disabled) return
+    if (hardDisabled) return
     if (activeErrorCta) {
       if (activeErrorCta.action === "close") onClose()
       else if (activeErrorCta.action === "retry") onRetry()
       else onChangeCard()
+      return
+    }
+    // Soft-block: не глотать клик — Checkout.onSheetPay покажет сообщение / откроет verify.
+    if (disabled && fsmState === PAY_FSM.DEFAULT) {
+      onPay()
       return
     }
     const action = resolvePayFsmCtaAction(fsmState)
@@ -83,7 +91,9 @@
   class="pay-fsm-btn pay-fsm-btn--{fsmState}"
   class:pay-fsm-btn--accent-orange={accent === "orange"}
   class:pay-fsm-btn--shake={shake}
-  disabled={disabled || (busy && fsmState !== PAY_FSM.CLIENT_ERROR)}
+  class:pay-fsm-btn--soft-disabled={disabled && !hardDisabled}
+  disabled={hardDisabled}
+  aria-disabled={disabled || hardDisabled ? "true" : "false"}
   onclick={handleClick}
   aria-live="polite"
   aria-busy={busy}
@@ -114,8 +124,13 @@
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .pay-fsm-btn:disabled {
+  .pay-fsm-btn:disabled,
+  .pay-fsm-btn--soft-disabled {
     cursor: not-allowed;
+  }
+
+  .pay-fsm-btn--soft-disabled {
+    opacity: 0.55;
   }
 
   .pay-fsm-btn--0 {

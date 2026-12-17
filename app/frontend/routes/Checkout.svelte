@@ -43,6 +43,13 @@
     resolvePaymentErrorUi,
     withMinLoaderMs
   } from "../lib/shopPayFsm.js"
+  import {
+    PAY_GATE_REASON,
+    resolvePayGateReason,
+    payGateMessage,
+    reportPayGateOnce,
+    shouldApplyProfileResponse
+  } from "../lib/shopPayGate.js"
   import { waitForOrderSettled } from "../lib/shopPaySettle.js"
   import { loadSavedCardsWithRetry } from "../lib/shopSavedCards.js"
   import {
@@ -123,6 +130,8 @@
     sheetInlineError ? (resolvePaymentErrorUi(payErrorCategory)?.cta ?? null) : null
   )
   let cardsLoadError = $state(null)
+  /** Момент локального подтверждения: profile, запрошенный раньше, игнорируем. */
+  let identityVerifiedAtMs = $state(0)
 
   const phoneE164 = $derived(normalizePhoneToE164Ru(phoneDisplay))
   const identityReady = $derived(phoneVerified || emailVerified)
@@ -163,9 +172,12 @@
       editContact = false
     }
 
-    // Автозаполнение из серверного профиля (Email↔Phone merge)
+    // Автозаполнение из серверного профиля (Email↔Phone merge).
+    // Ответ до локального verify (race) отбрасываем; после verify — правда сервера.
+    const profileRequestedAt = Date.now()
     api("profile")
       .then((p) => {
+        if (!shouldApplyProfileResponse(profileRequestedAt, identityVerifiedAtMs)) return
         if (!p?.id) return
         if (p.first_name || p.last_name) {
           name = [p.first_name, p.last_name].filter(Boolean).join(" ")
@@ -213,8 +225,11 @@
     }
 
     const syncServerStatus = async () => {
+      const requestedAt = Date.now()
       const result = await restoreGuestSession()
+      if (!shouldApplyProfileResponse(requestedAt, identityVerifiedAtMs)) return
       if (result.verified) {
+        identityVerifiedAtMs = Date.now()
         emailVerified = true
         return
       }
@@ -323,21 +338,50 @@
     payErrorCategory = null
   }
 
+  function openIdentityStep(message = payGateMessage(PAY_GATE_REASON.NOT_IDENTITY_READY)) {
+    err = message
+    editContact = true
+    paymentSheetOpen = false
+    closeCheckoutPayStack()
+  }
+
+  function applyPayGate(reason) {
+    reportPayGateOnce(reason)
+    const message = payGateMessage(reason, {
+      closedMessage: operatingHours.closed_message
+    })
+    if (reason === PAY_GATE_REASON.NOT_IDENTITY_READY) {
+      openIdentityStep(message)
+      return
+    }
+    if (reason === PAY_GATE_REASON.SHOP_CLOSED) {
+      err = message
+      sheetInlineError = message
+      return
+    }
+    sheetInlineError = message
+  }
+
   async function openPaymentSheet() {
     err = null
     sheetInlineError = null
     resetPayErrorState()
     cardsLoadError = null
     if (!identityReady) {
-      err = "Подтвердите телефон"
-      editContact = true
+      openIdentityStep()
+      reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY)
       return
     }
     if (!shopIsOpenForPay()) {
-      err = operatingHours.closed_message || "Сейчас нельзя оформить заказ"
+      const reason = PAY_GATE_REASON.SHOP_CLOSED
+      reportPayGateOnce(reason)
+      err = payGateMessage(reason, { closedMessage: operatingHours.closed_message })
       return
     }
-    if (submitting) return
+    if (submitting) {
+      applyPayGate(PAY_GATE_REASON.SUBMITTING)
+      return
+    }
     const loaded = await loadSavedCards()
     if (!loaded) {
       cartSheetError.set(cardsLoadError || paymentMethodLoadErrorMessage())
@@ -389,6 +433,7 @@
 
   async function onWizardVerified({ refreshToken } = {}) {
     if (refreshToken) saveShopRefreshToken(refreshToken)
+    identityVerifiedAtMs = Date.now()
     phoneVerified = true
     otpNotice = "Телефон подтверждён"
     savedProfile = true
@@ -562,8 +607,21 @@
   }
 
   async function onSheetPay() {
-    if (!sheetCanPay) return
-    if (!isPayFsmClickable(payFsmState)) return
+    const gateReason = resolvePayGateReason({
+      identityReady,
+      shopOpen: shopIsOpenForPay(),
+      submitting,
+      cardsLoading,
+      payFsmState,
+      selectionMode,
+      selectedCardId,
+      newCardBankForm,
+      newCardState
+    })
+    if (gateReason) {
+      applyPayGate(gateReason)
+      return
+    }
     err = null
     sheetInlineError = null
     submitting = true
@@ -798,6 +856,7 @@
         onclick={() => {
           editContact = true
           phoneVerified = false
+          identityVerifiedAtMs = 0
         }}
       >
         Изменить

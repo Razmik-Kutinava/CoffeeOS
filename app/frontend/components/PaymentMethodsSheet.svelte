@@ -290,7 +290,7 @@
       <CheckoutPayButton
         {fsmState}
         accent="orange"
-        disabled={payDisabled && fsmState === PAY_FSM.DEFAULT}
+        disabled={payDisabled}
         idleLabel={idlePayLabel}
         loadingLabel={loadingPayLabel}
         onPay={() => onPay?.()}
