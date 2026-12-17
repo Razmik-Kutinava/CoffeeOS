@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-17 — Point A: «Оплатить» без POST (расследование)
+
+- Live 07:58 UTC: сессия живая (`cart/add`, `config`, `user/cards` 200), **`POST /shop/api/orders` отсутствует**, orders/payments за окно = 0.
+- Клиент: silent early-exit до fetch (`!sheetCanPay` / disabled DEFAULT / `!isPayFsmClickable`). Pending/localStorage и 10₽ vs промо 11₽ путь не глушат.
+- Репро-тест: `test/javascript/checkout_sheet_pay_silent_exit_test.mjs` (14 PASS). Продуктовый фикс — по апруву.
+
 ## 2026-12-16 — Fly: payment-trust выкат + light canary
 
 - Push `037e4f66` · CI green · бэкап Neon [49807605539](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49807605539) · deploy image `deployment-01M9ZJ1RJ65XZFP7K2Y75X676G` · таблица `payment_form_hosts_seen` на проде.
