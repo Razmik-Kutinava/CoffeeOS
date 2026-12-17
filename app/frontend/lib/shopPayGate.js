@@ -1,10 +1,11 @@
 /**
- * Гейт «Оплатить» до fetch: причина + текст + Sentry once/session.
+ * Гейт «Оплатить» до fetch: причина + текст + телеметрия once/session.
  * Без PII (телефон/email/имя не передаём).
  */
 
 import { isPayFsmClickable } from "./shopPayFsm.js"
 import { isPayEnabled as isNewCardPayEnabled } from "./shopNewCardForm.js"
+import { reportPayAttempt, PAY_ATTEMPT_STAGES } from "./shopPayAttempt.js"
 
 export const PAY_GATE_REASON = Object.freeze({
   NOT_IDENTITY_READY: "not_identity_ready",
@@ -86,24 +87,13 @@ function defaultSessionStore() {
   }
 }
 
-function defaultSentry() {
-  try {
-    if (typeof window === "undefined") return null
-    return window.Sentry || null
-  } catch {
-    return null
-  }
-}
-
 /**
- * Одно событие на причину за вкладку/сессию. Без PII.
- * In-memory Set всегда; sessionStorage — доп. dedup между soft-reload вкладки.
- * Флаг ставим только при реальной отправке (если Sentry ещё нет — не глушим навсегда).
- * @returns {boolean} true если событие отправили
+ * gate_blocked once/session на причину (антишум soft-disabled).
+ * @returns {boolean}
  */
 export function reportPayGateOnce(
   reason,
-  { storage = defaultSessionStore(), sentry = defaultSentry(), level = "warning" } = {}
+  { storage = defaultSessionStore(), send } = {}
 ) {
   const key = String(reason || "").trim()
   if (!key || !Object.values(PAY_GATE_REASON).includes(key)) return false
@@ -122,37 +112,33 @@ export function reportPayGateOnce(
     }
   }
 
-  const client = typeof sentry === "function" ? null : sentry
-  if (!client || typeof client.captureMessage !== "function") return false
-
-  // Помечаем до capture, чтобы повторные тапы не спамили при throw/медленном SDK.
   reportedReasonsMemory.add(key)
+
+  let ok = false
+  try {
+    if (typeof send === "function") {
+      ok = !!send({ stage: PAY_ATTEMPT_STAGES.GATE_BLOCKED, reason: key })
+    } else {
+      ok = reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.GATE_BLOCKED, reason: key })
+    }
+  } catch {
+    reportedReasonsMemory.delete(key)
+    return false
+  }
+
+  if (!ok) {
+    reportedReasonsMemory.delete(key)
+    return false
+  }
+
   if (storage) {
     try {
       storage.setItem(flag, "1")
     } catch {
-      /* квота/private — держим once в памяти */
+      /* квота/private — once в памяти */
     }
   }
-
-  try {
-    if (typeof client.addBreadcrumb === "function") {
-      client.addBreadcrumb({
-        category: "pay_gate",
-        level,
-        message: "checkout_pay_blocked",
-        data: { reason: key }
-      })
-    }
-    client.captureMessage("checkout_pay_blocked", {
-      level,
-      tags: { pay_gate_reason: key },
-      extra: { reason: key }
-    })
-    return true
-  } catch {
-    return false
-  }
+  return true
 }
 
 /** @internal тест: сброс once-флагов */

@@ -178,6 +178,16 @@ class Rack::Attack
     req.ip if req.post? && req.path == "/shop/api/payments/form_event"
   end
 
+  # След «Оплатить» (pay_attempt + legacy pay_gate_event): запас на общий Wi‑Fi.
+  # Срезаем optional format (.json) — как environment_events.
+  throttle("shop/payment_pay_attempts/ip", limit: 60, period: 1.minute) do |req|
+    if req.post?
+      path = req.path.to_s.sub(/\.\w+\z/, "").delete_suffix("/")
+      req.ip if path == "/shop/api/payments/pay_attempt" || path == "/shop/api/payments/pay_gate_event"
+    end
+  end
+
+
   # Лимит для shop API: 150 запросов в минуту с одного IP
   throttle("shop/api", limit: 150, period: 1.minute) do |req|
     req.ip if req.path.start_with?("/shop/api/")

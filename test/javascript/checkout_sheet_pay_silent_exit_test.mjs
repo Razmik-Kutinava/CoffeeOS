@@ -1,5 +1,5 @@
 /**
- * Pay gate: silent-exit устранён — сообщение / открытие verify; Sentry once/session.
+ * Pay gate: silent-exit устранён — сообщение / открытие verify; once/session → POST.
  *
  * node --test test/javascript/checkout_sheet_pay_silent_exit_test.mjs
  */
@@ -94,68 +94,92 @@ describe("profile race: ignore pre-verify responses", () => {
   })
 })
 
-describe("Sentry once per reason per session", () => {
+describe("telemetry once per reason per session (POST)", () => {
   it("второе событие той же причины не шлётся", () => {
     const storage = memStorage()
     clearPayGateSentryFlagsForTests(storage)
     const calls = []
-    const sentry = {
-      captureMessage: (...args) => calls.push(args),
-      addBreadcrumb: () => {}
+    const send = (payload) => {
+      calls.push(payload)
+      return Promise.resolve()
     }
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, sentry }),
+      reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, send }),
       true
     )
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, sentry }),
+      reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, send }),
       false
     )
     assert.equal(calls.length, 1)
-    assert.equal(calls[0][0], "checkout_pay_blocked")
-    assert.equal(calls[0][1].tags.pay_gate_reason, "not_identity_ready")
-    assert.equal(calls[0][1].extra.reason, "not_identity_ready")
+    assert.equal(calls[0].stage, "gate_blocked")
+    assert.equal(calls[0].reason, "not_identity_ready")
   })
 
   it("разные причины — по одному разу", () => {
     const storage = memStorage()
     clearPayGateSentryFlagsForTests(storage)
     const calls = []
-    const sentry = { captureMessage: (...a) => calls.push(a), addBreadcrumb: () => {} }
-    assert.equal(reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, sentry }), true)
-    assert.equal(reportPayGateOnce(PAY_GATE_REASON.SHOP_CLOSED, { storage, sentry }), true)
+    const send = (payload) => {
+      calls.push(payload)
+      return Promise.resolve()
+    }
+    assert.equal(reportPayGateOnce(PAY_GATE_REASON.NOT_IDENTITY_READY, { storage, send }), true)
+    assert.equal(reportPayGateOnce(PAY_GATE_REASON.SHOP_CLOSED, { storage, send }), true)
     assert.equal(calls.length, 2)
   })
 
   it("без sessionStorage — once в памяти", () => {
     clearPayGateSentryFlagsForTests(null)
     const calls = []
-    const sentry = { captureMessage: (...a) => calls.push(a), addBreadcrumb: () => {} }
+    const send = (payload) => {
+      calls.push(payload)
+      return Promise.resolve()
+    }
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.CARDS_LOADING, { storage: null, sentry }),
+      reportPayGateOnce(PAY_GATE_REASON.CARDS_LOADING, { storage: null, send }),
       true
     )
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.CARDS_LOADING, { storage: null, sentry }),
+      reportPayGateOnce(PAY_GATE_REASON.CARDS_LOADING, { storage: null, send }),
       false
     )
     assert.equal(calls.length, 1)
   })
 
-  it("без Sentry — не глушит причину навсегда", () => {
+  it("send вернул null — не глушит причину навсегда", () => {
     const storage = memStorage()
     clearPayGateSentryFlagsForTests(storage)
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.NO_SELECTION, { storage, sentry: null }),
+      reportPayGateOnce(PAY_GATE_REASON.NO_SELECTION, { storage, send: () => null }),
       false
     )
     const calls = []
-    const sentry = { captureMessage: (...a) => calls.push(a) }
+    const send = (payload) => {
+      calls.push(payload)
+      return Promise.resolve()
+    }
     assert.equal(
-      reportPayGateOnce(PAY_GATE_REASON.NO_SELECTION, { storage, sentry }),
+      reportPayGateOnce(PAY_GATE_REASON.NO_SELECTION, { storage, send }),
       true
     )
     assert.equal(calls.length, 1)
+    assert.equal(calls[0].reason, "no_selection")
+  })
+
+  it("gate_blocked once — без PII и без client Sentry", () => {
+    const storage = memStorage()
+    clearPayGateSentryFlagsForTests(storage)
+    const calls = []
+    const send = (payload) => {
+      calls.push(payload)
+      return Promise.resolve()
+    }
+    reportPayGateOnce(PAY_GATE_REASON.FSM_BUSY, { storage, send })
+    assert.deepEqual(Object.keys(calls[0]).sort(), ["reason", "stage"])
+    const src = read("app/frontend/lib/shopPayGate.js")
+    assert.match(src, /reportPayAttempt|shopPayAttempt/)
+    assert.doesNotMatch(src, /window\.Sentry|captureMessage/)
   })
 })
 
@@ -163,9 +187,11 @@ describe("Checkout / PayButton wiring (source)", () => {
   it("onSheetPay зовёт resolvePayGateReason и openIdentityStep", () => {
     const src = read("app/frontend/routes/Checkout.svelte")
     const idx = src.indexOf("async function onSheetPay()")
-    const body = src.slice(idx, idx + 900)
+    const body = src.slice(idx, idx + 1600)
     assert.match(body, /resolvePayGateReason/)
     assert.match(body, /applyPayGate/)
+    assert.match(body, /PAY_ATTEMPT_STAGES\.TAP|reportPayAttempt/)
+    assert.match(body, /REQUEST_SENT/)
     assert.doesNotMatch(body, /if\s*\(\s*!sheetCanPay\s*\)\s*return/)
     assert.match(src, /function openIdentityStep/)
     assert.match(src, /editContact\s*=\s*true/)

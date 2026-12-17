@@ -50,6 +50,7 @@
     reportPayGateOnce,
     shouldApplyProfileResponse
   } from "../lib/shopPayGate.js"
+  import { reportPayAttempt, PAY_ATTEMPT_STAGES } from "../lib/shopPayAttempt.js"
   import { waitForOrderSettled } from "../lib/shopPaySettle.js"
   import { loadSavedCardsWithRetry } from "../lib/shopSavedCards.js"
   import {
@@ -618,6 +619,14 @@
       newCardBankForm,
       newCardState
     })
+    try {
+      reportPayAttempt({
+        stage: PAY_ATTEMPT_STAGES.TAP,
+        reason: gateReason || "ok"
+      })
+    } catch {
+      /* телеметрия не блокирует оплату */
+    }
     if (gateReason) {
       applyPayGate(gateReason)
       return
@@ -633,6 +642,11 @@
       saveGuestProfile({ name, email, emailVerified: true })
 
       if (selectionMode === "sbp" || selectionMode === "sbp_account") {
+        try {
+          reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.REQUEST_SENT, reason: "ok" })
+        } catch {
+          /* ignore */
+        }
         const orderRes = await withMinLoaderMs(MIN_LOADER_MS, async () => {
           payFsmState = PAY_FSM.CONNECTING
           const payload = await apiWithPayTimeout(api, "/orders", {
@@ -646,6 +660,11 @@
           payFsmState = PAY_FSM.PROCESSING
           return payload
         })
+        try {
+          reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.RESPONSE, reason: "ok", http_status: 200 })
+        } catch {
+          /* ignore */
+        }
         saveGuestOrderSession(orderRes.order_id, orderRes.reconnect_token)
 
         if (selectionMode === "sbp_account") {
@@ -711,6 +730,11 @@
       }
 
       if (selectionMode === "new_card" && newCardBankForm) {
+        try {
+          reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.REQUEST_SENT, reason: "ok" })
+        } catch {
+          /* ignore */
+        }
         const orderRes = await withMinLoaderMs(MIN_LOADER_MS, async () => {
           payFsmState = PAY_FSM.CONNECTING
           const payload = await apiWithPayTimeout(api, "/orders", {
@@ -725,6 +749,12 @@
           payFsmState = PAY_FSM.PROCESSING
           return payload
         })
+        try {
+          reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.RESPONSE, reason: "ok", http_status: 200 })
+          reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.REDIRECT, reason: "ok" })
+        } catch {
+          /* ignore */
+        }
         saveGuestOrderSession(orderRes.order_id, orderRes.reconnect_token)
         beginCardBankRedirect({
           orderId: orderRes.order_id,
@@ -733,6 +763,11 @@
         return
       }
 
+      try {
+        reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.REQUEST_SENT, reason: "ok" })
+      } catch {
+        /* ignore */
+      }
       const res = await withMinLoaderMs(MIN_LOADER_MS, async () => {
         payFsmState = PAY_FSM.CONNECTING
         let payload
@@ -775,6 +810,11 @@
         return payload
       })
 
+      try {
+        reportPayAttempt({ stage: PAY_ATTEMPT_STAGES.RESPONSE, reason: "ok", http_status: 200 })
+      } catch {
+        /* ignore */
+      }
       saveGuestOrderSession(res.order_id, res.reconnect_token)
 
       if (res.three_ds?.acs_url || res.tbank_status === "3DS_CHECKING") {
@@ -787,6 +827,15 @@
         savedCard: res.saved_card
       })
     } catch (e) {
+      try {
+        reportPayAttempt({
+          stage: PAY_ATTEMPT_STAGES.RESPONSE,
+          reason: "error",
+          http_status: e?.httpStatus || e?.status || undefined
+        })
+      } catch {
+        /* ignore */
+      }
       if (e?.body?.kind === "payment_gateway_unavailable") {
         if (selectionMode === "new_card") newCardState = formSnapshot
         payFsmState = PAY_FSM.NET_ERROR

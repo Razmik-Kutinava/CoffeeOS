@@ -222,6 +222,8 @@ Rails.application.routes.draw do
       get "payments/status/:order_id", to: "payments#status"
       get "payments/card_config", to: "payments#card_config"
       post "payments/form_event", to: "payment_form_events#create"
+      post "payments/pay_attempt", to: "payment_pay_attempts#create"
+      post "payments/pay_gate_event", to: "payment_pay_gate_events#create"
       get "user/cards", to: "user_cards#index"
       get "orders/history", to: "orders#history"
       get "orders/active", to: "orders#active"

@@ -5,15 +5,15 @@
 **Дата:** 2026-12-17 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 push+deploy pay-gate · Point A живой тап (Chrome/PWA) · опц. телеметрия без browser Sentry  
-**Субагенты-батч:** last=pay-gate silent-exit 2026-12-17 · tasks_since=0  
-**⚠️ Субагенты:** bugbot+security PASS (pay-gate uncommitted→commit)  
+**Следующий шаг:** 👤 Point A живой тап «Оплатить» + проверка Sentry `checkout_pay_attempt`  
+**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=0  
+**⚠️ Субагенты:** bugbot+security PASS (pay-attempt)  
 **crit-audit:** `CLEAN` · CA-002/003 `fixed` · GREEN `007641e2`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Pay-gate «Оплатить»** (2026-12-17) · UX+verify+Sentry-хук · коммит локально · без push · тест 17 PASS · browser Sentry на витрине нет | 👤 push → deploy → Point A тап · опц. задача: куда писать `checkout_pay_blocked` без Sentry |
+| **pay_attempt телеметрия** (2026-12-17) · стадии tap→gate/request/response/redirect · серверный Sentry · без миграции · push+deploy в этом шаге | 👤 Point A тап · смотреть `pay_attempt_stage` в Sentry |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly image `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate + light canary | 👤 после фикса client — живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · push `7633d5e9` · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032166) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306825525) · image `01M9TEM3…` · бандл Point A с подсказкой | 👤 живой тап после allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит **без пуша** (решение владельца) · право = подтверждённый телефон + отметка «сохранить»; резерв `growth_promo_claims`; списание в `PaymentStatusUpdater` при succeeded; TASK_102 backfill/cover сняты; аудит УК `point_campaign_setting_changed` · bugbot 1 medium fixed · security PASS · задача «отмена/возвраты» в ветке не найдена — коммит на `develop` | 👤 push по просьбе · prod: SQL «до» → миграции → код → Point A (звонок/SMS → via, 11 ₽ без сохранения карты, второй заказ без промо, аудит УК) |

@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-17 — feat: pay_attempt телеметрия оплаты
+
+- `POST /shop/api/payments/pay_attempt` (whitelist stage/reason/http_status/bundle/ua_class/inapp) → серверный Sentry `checkout_pay_attempt` + structured log; без миграции.
+- Клиент: стадии tap / gate_blocked / request_sent / response / redirect; fire-and-forget; bundle Checkout-*.
+- Throttle 60/min (+`.json`), `params.permit`, filter `:phone`. bugbot/security PASS (throttle hole закрыт).
+
 ## 2026-12-17 — fix: pay-gate «Оплатить» (без silent-exit)
 
 - Ранний выход → понятное сообщение; `not_identity_ready` открывает шаг подтверждения номера.

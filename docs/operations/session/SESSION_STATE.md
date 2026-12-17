@@ -4,12 +4,12 @@
 
 **Дата:** 2026-12-17 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
-**Субагенты-батч:** last=pay-gate silent-exit 2026-12-17 · tasks_since=0  
-**⚠️ Субагенты:** bugbot+security PASS (pay-gate) · следующий батч по счётчику
+**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=0  
+**⚠️ Субагенты:** bugbot+security PASS (pay-attempt)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Pay-gate «Оплатить»** (2026-12-17) · early-exit → сообщение / verify · profile race по штампу · Sentry-хук once/reason · Local 17 PASS · **без push** | 👤 push+deploy · Point A Chrome/PWA · опц. телеметрия без browser Sentry |
+| **pay_attempt** (2026-12-17) · `POST /payments/pay_attempt` whitelist → Sentry+log · Checkout стадии · Local PASS · push+deploy | 👤 Point A тап · Sentry `checkout_pay_attempt` |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate OK · canary light PASS | 👤 после client-fix — живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |
 | **Промо 11 ₽ — только подтверждённый телефон (Вариант А)** (2026-12-10) · коммит без пуша · 3 миграции (`phone_verified_at/via` NOT VALID → VALIDATE отдельно, `growth_promo_claims`) + правка старой `20261005` (без backfill) · полный suite PASS · промо на точках выкл. · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Промо-11-только-по-подтверждённому-телефону.md) | 👤 SQL prod «до» → push → CI → миграции → код (апрув) → Point A ручная проверка |
