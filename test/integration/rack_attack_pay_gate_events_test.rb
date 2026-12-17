@@ -56,4 +56,3 @@ class RackAttackPayGateEventsTest < ActionDispatch::IntegrationTest
     end
   end
 end
-
