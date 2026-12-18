@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-18 — docs: intake+SPEC новая карта через банковскую форму Т-Банка
+
+- ТЗ `TASK-Новая-карта-через-банковскую-форму-Т-Банка.md` (1:1) · артефакты `new_card_tbank_bank_form/` · строка CBR · `todo.md` SBR SPEC.
+- Scope: «Картой +» → PaymentURL → RebillId/UserCards + GrowthPromo UI; Build после Spec Review.
+- Связано: #75 · Промо 11 Вариант А · ISSUES промо-подпись при cart ≤ promo.
+
 ## 2026-12-17 — feat: pay_attempt телеметрия оплаты
 
 - `POST /shop/api/payments/pay_attempt` (whitelist stage/reason/http_status/bundle/ua_class/inapp) → серверный Sentry `checkout_pay_attempt` + structured log; без миграции.
