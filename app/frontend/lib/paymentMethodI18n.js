@@ -81,6 +81,22 @@ export function promoNudgeInsteadOf(cartTotalRub, amountRub = 11) {
   return `Сохрани — счёт станет ${amount} ₽ вместо ${pretty} ₽.`
 }
 
+/**
+ * Показывать текст промо только если сервер реально применит скидку:
+ * eligible + сумма корзины строго больше promo amount (как GrowthPromo.price!).
+ */
+export function promoOfferVisible({
+  promoEligible = false,
+  cartTotalRub = 0,
+  promoAmountRub = 11
+} = {}) {
+  if (!promoEligible) return false
+  const cart = Number(cartTotalRub)
+  const promo = Number(promoAmountRub)
+  if (!Number.isFinite(cart) || !Number.isFinite(promo)) return false
+  return cart > promo
+}
+
 /** TASK_101: подпись строки суммы заказа в шторке способов оплаты. */
 export function labelOrderTotal() {
   return "Итого"

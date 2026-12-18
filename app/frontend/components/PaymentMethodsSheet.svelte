@@ -13,6 +13,7 @@
     labelBindSbpAccount,
     promoSaveToday,
     promoNudgeInsteadOf,
+    promoOfferVisible,
     ctaSbpFastPay,
     ctaSbpAccountPay,
     paymentMethodLoadErrorMessage,
@@ -61,6 +62,9 @@
   } = $props()
 
   const orderTotalLabel = $derived(formatRubAmount(cartTotalRub))
+  const showPromoOffer = $derived(
+    promoOfferVisible({ promoEligible, cartTotalRub, promoAmountRub })
+  )
   const locked = $derived(shouldLockPaymentMethods(fsmState))
   const payDisabled = $derived(!canPay || loading || locked)
   const hasSbpAccount = $derived(Array.isArray(sbpAccounts) && sbpAccounts.length > 0)
@@ -255,7 +259,7 @@
           />
           <span class="pm-bind-sbp__text">{labelBindSbpAccount()}</span>
         </label>
-        {#if promoEligible}
+        {#if showPromoOffer}
           <p class="pm-promo" data-testid="payment-promo-11rub">
             {saveSbpAccount ? promoSaveToday(promoAmountRub) : promoNudgeInsteadOf(cartTotalRub, promoAmountRub)}
           </p>
@@ -271,7 +275,7 @@
           {/if}
           <NewCardForm bind:state={newCardState} bankForm={newCardBankForm} />
         </div>
-        {#if promoEligible}
+        {#if showPromoOffer}
           <p class="pm-promo" data-testid="payment-promo-11rub-card">
             {newCardState.save_card ? promoSaveToday(promoAmountRub) : promoNudgeInsteadOf(cartTotalRub, promoAmountRub)}
           </p>

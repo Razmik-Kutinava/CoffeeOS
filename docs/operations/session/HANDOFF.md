@@ -5,15 +5,15 @@
 **Дата:** 2026-12-18 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** Spec Review → RED (Build) по задаче «Новая карта через банковскую форму Т-Банка»  
-**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=0  
-**⚠️ Субагенты:** bugbot+security PASS (pay-attempt)  
+**Следующий шаг:** `/review` (новая карта / bank-form) · Live Point A после deploy  
+**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=1  
+**⚠️ Субагенты:** пора · перед deploy настаиваем bugbot+security (оплата)  
 **crit-audit:** `CLEAN` · CA-002/003 `fixed` · GREEN `007641e2`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **SPEC: Новая карта через банковскую форму Т-Банка** (2026-12-18) · ТЗ + todo + CBR · Build **стоп** до Spec Review · [todo](todo.md) · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Новая-карта-через-банковскую-форму-Т-Банка.md) | Spec Review → `/sbr` RED |
+| **GREEN: Новая карта через банковскую форму Т-Банка** (2026-12-18) · `promoOfferVisible` · Local PASS · [todo](todo.md) · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-Новая-карта-через-банковскую-форму-Т-Банка.md) | `/review` · push · CI · deploy апрув · Live |
 | **pay_attempt телеметрия** (2026-12-17) · стадии tap→gate/request/response/redirect · серверный Sentry · без миграции · push+deploy в этом шаге | 👤 Point A тап · смотреть `pay_attempt_stage` в Sentry |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly image `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate + light canary | 👤 после фикса client — живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · push `7633d5e9` · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306032166) · deploy [GHA](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/49306825525) · image `01M9TEM3…` · бандл Point A с подсказкой | 👤 живой тап после allowlist |

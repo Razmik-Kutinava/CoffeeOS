@@ -11,6 +11,13 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-18 — feat: новая карта bank-form + promo UI cart≤ [GREEN]
+
+- `promoOfferVisible`: текст 11 ₽ только если cart > promo (как `GrowthPromo.price!`).
+- PaymentMethodsSheet: `showPromoOffer` вместо голого `promoEligible`.
+- Тесты: bank-form flow · CONFIRMED без RebillId · campaign off · promo i18n.
+- ISSUES: промо-подпись при итоге ≤ промо — закрыт.
+
 ## 2026-12-18 — docs: intake+SPEC новая карта через банковскую форму Т-Банка
 
 - ТЗ `TASK-Новая-карта-через-банковскую-форму-Т-Банка.md` (1:1) · артефакты `new_card_tbank_bank_form/` · строка CBR · `todo.md` SBR SPEC.
