@@ -102,4 +102,3 @@ class Payments::TbankCallbackRebillBindTest < ActiveSupport::TestCase
     Payments::TbankPaymentSync.define_singleton_method(:new, original_new)
   end
 end
-

@@ -2,18 +2,18 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | `GREEN` local · Next: `/review` · Live Point A — после deploy |
+| **Статус** | `/review` · push · ждём CI green · Live после deploy |
 | **ТЗ** | [`TASK-Новая-карта-через-банковскую-форму-Т-Банка.md`](../milestones/veha_2/requirements/customer_tasks/TASK-Новая-карта-через-банковскую-форму-Т-Банка.md) |
 | **Связано** | CBR #75 · Промо 11 · ISSUES промо-подпись — закрыт |
-| **Фаза** | RED `050a3a6b` → GREEN (этот шаг) → `/review` |
+| **Фаза** | RED `050a3a6b` → GREEN `2fc59786` → REVIEW (crit-audit CLEAN · Entire attach) |
 
 ## SBR
 
 - [x] **SPEC** — ТЗ · todo · CBR
 - [x] **RED** — `050a3a6b` promoOfferVisible + RebillId без карты + bank-form flow
 - [x] **GREEN** — `promoOfferVisible` + PaymentMethodsSheet `showPromoOffer`
-- [ ] **REVIEW** — local · crit-audit · Entire · push · CI · COMPONENT_MAP после зелёных
-- [ ] **Live Point A** — Subtask 6 (после deploy)
+- [x] **REVIEW** — local PASS · crit-audit CLEAN · Entire `01MA4NCRK7J4KX33CDAE6DP6SD` · COMPONENT_MAP: не требуется
+- [ ] **CI green** · Live Point A после deploy
 
 ## Файлы (ожидаемо)
 

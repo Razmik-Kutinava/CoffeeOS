@@ -117,7 +117,6 @@ class Shop::Api::UserCardsControllerTest < ActionDispatch::IntegrationTest
     assert body["cards"].none? { |c| c["card_token"].present? }, "API must not leak RebillId/card_token"
   end
 
-
   test "anonymous growth_promo.amount_rub uses tenant promo_amount_rub" do
     setting = PointCampaignSetting.card_binding_promo_for(@tenant.id)
     setting.update!(config: { "promo_amount_rub" => 15 })
