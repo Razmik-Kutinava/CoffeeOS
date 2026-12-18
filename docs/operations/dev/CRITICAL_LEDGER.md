@@ -6,9 +6,9 @@
 
 ## Шапка
 
-**last_audited_sha:** `007641e2` (GREEN: gate `/pay` + canary/EndpointHealth)  
-**last_audit_date:** 2026-12-16  
-**last_verdict:** `CLEAN` (CI pending — push без апрува; Fly MCP skip — не задеплоено)
+**last_audited_sha:** `2fc59786` (GREEN: новая карта bank-form + promoOfferVisible)  
+**last_audit_date:** 2026-12-18  
+**last_verdict:** `CLEAN` (CI pending — push в /review; Fly MCP skip — не задеплоено)
 
 ## Статусы
 
@@ -30,6 +30,7 @@
 
 | Дата | Scope | Вердикт | Гейты (CI · smoke · Fly MCP) |
 |------|-------|---------|------------------------------|
+| 2026-12-18 | `007641e2..2fc59786` (+ unpushed intake/SPEC/RED/GREEN bank-form) — код: `promoOfferVisible` + PaymentMethodsSheet `showPromoOffer` (UI gate cart > promo); тесты RebillId/campaign/bank-form flow · C1–C5: кандидатов нет (UI-only + regression tests; сервер GrowthPromo/RebillId/Init не менялись) · CA-002/003 уже `fixed` · bugbot/security: skip (батч+nudge; оплата — настаиваем перед deploy) · Backlog: Subtask 6 live Point A; COMPONENT_MAP не трогали (внутренняя логика промо-текста) | `CLEAN` | CI pending — push /review · smoke skip (Windows) — local JS 29/0 + Rails 96/0 · Fly MCP skip: не задеплоено |
 | 2026-12-16 | `d60f676f..007641e2` — GREEN gate `/pay` (cancel/expired 410, AUTHORIZED→payment-result, due skew 30s) + canary API host в ensure после Init fail + EndpointHealth overall≥2×check · CA-002/CA-003 → `fixed` · bugbot re-review замечания закрыты в GREEN · security: 0 · Backlog: SBP/subscriptions/widget_init URL (вне card bank-form) | `CLEAN` | CI pending — push без апрува · smoke skip (Windows) — local зона 76/0 + JS 5/0 · Fly MCP skip: не задеплоено |
 | 2026-12-16 | `8f262444..f6206d44` (+ unpushed payment-trust) — `/pay` без гейта cancel/expiry · C2: CA-002/CA-003 open · bugbot/security medium на том же | `BLOCKED: 2` | CI pending · local 67/0 + JS 5/0 · Fly MCP skip |
 | 2026-11-06 | `4978600e..8f262444` — SMS ready сразу + карточка гостя (RED `4978600e` / GREEN `8f262444`). Код: `OrderReadyCascadeJob` больше не читает presence и не ждёт grace; `GuestOrderBroadcaster#enqueue_ready_cascade!` — `perform_later` сразу; `OrdersController#active` включает `ready`; `orderStatusSheet.js` — `ready` не terminal, `showReadyDismiss`, `onReady` обновляет «повторить» без снятия карточки; X только в `ActiveOrdersAccordion` при ready → `dismissOrder`. Push/Wallet/препромпт не тронуты. Табло бариста не тронуто. C1: кандидатов нет — `#active` по-прежнему `tenant_id` + `customer_id` сессии. C2: кандидатов нет — оплата и суммы не менялись. C3: кандидатов нет — крестик локальный, без API. C4: кандидатов нет — сбой кэша presence больше не роняет job; пустой телефон и повтор SMS по-прежнему без отправки; SSR крестика зелёный. C5: кандидатов нет — миграций нет, повтор SMS режет лог `sent`. bugbot/security не запускались (батч, не блокер). Backlog: «повторить» по-прежнему доступен на ready, карточка при этом остаётся | `CLEAN` | CI pending — push запрещён · smoke skip (Windows) — local Rails 48/0 + соседи 46/0 · JS 90/0 · Fly MCP skip: не задеплоено |
