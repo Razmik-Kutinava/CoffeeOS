@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | REVIEW done · CI green · Live после deploy |
+| **Статус** | 🚀 на проде (`01MA4P72…`) · MCP smoke PASS · ждёт 👤 live |
 | **ТЗ** | [`TASK-Новая-карта-через-банковскую-форму-Т-Банка.md`](../milestones/veha_2/requirements/customer_tasks/TASK-Новая-карта-через-банковскую-форму-Т-Банка.md) |
 | **Связано** | CBR #75 · Промо 11 · ISSUES промо-подпись — закрыт |
 | **Фаза** | RED `050a3a6b` → GREEN `2fc59786` → REVIEW (crit-audit CLEAN · Entire attach) |
@@ -14,7 +14,9 @@
 - [x] **GREEN** — `promoOfferVisible` + PaymentMethodsSheet `showPromoOffer`
 - [x] **REVIEW** — local PASS · crit-audit CLEAN · Entire `01MA4NCRK7J4KX33CDAE6DP6SD` · COMPONENT_MAP: не требуется
 - [x] **CI green** [50306185835](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50306185835)
-- [ ] Live Point A после deploy
+- [x] **Deploy** [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `01MA4P72MAGQAF6J7B8WXGPP9P`
+- [x] Эконом-пачка + MCP smoke [MCP_RESULT](../milestones/veha_2/artifacts/new_card_tbank_bank_form/mcp/fly_2026-12-18/MCP_RESULT.md)
+- [ ] 👤 Live Point A — «Картой +» / промо / RebillId
 
 ## Файлы (ожидаемо)
 

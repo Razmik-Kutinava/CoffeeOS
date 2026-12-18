@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-18 — 🚀 deploy: bank-form + promoOfferVisible
+
+- GHA [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `deployment-01MA4P72MAGQAF6J7B8WXGPP9P` · HEAD `2770c9e9`.
+- Эконом: Sentry 0 новых/-2h · Fly logs skip (нет token) · MCP Point A `/up`+shop PASS · бандл Checkout с `promoOfferVisible`.
+- [MCP_RESULT](../milestones/veha_2/artifacts/new_card_tbank_bank_form/mcp/fly_2026-12-18/MCP_RESULT.md). 👤 live «Картой +».
+
 ## 2026-12-18 — /review: новая карта bank-form + promo UI
 
 - Local JS 29/0 · Rails 96/0 · crit-audit CLEAN · Entire `01MA4NCRK7J4KX33CDAE6DP6SD` на `40202fb2`.
