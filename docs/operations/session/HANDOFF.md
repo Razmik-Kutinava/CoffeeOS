@@ -36,8 +36,8 @@
 | **🚀 4 — Fly v523 PASS** (2026-10-29) · шаги 10–11 | 👤 G4 |
 | **ctx-trim 2026-11-02** — архив Sep–Oct ops | `/start` |
 
-**Fly:** image `deployment-01M9WT0M6X3VGJ0M6FXT8QXZMS` · https://codeblack.coffee · app `coffeeos`  
-**Point A:** https://codeblack.coffee/shop?tenant_id=2fdee1ac-4674-41ee-b89e-87b45643f789  
+**Fly:** image `deployment-01MA4P72MAGQAF6J7B8WXGPP9P` · https://codeblack.coffee · app `coffeeos`  
+**Point A:** https://codeblack.coffee/shop?tenant_id=2fdee1ac-4674-41ee-b89e-87b45643f789&v=20261218-bankform  
 
 **Архив session:** [`archive/README.md`](archive/README.md) · pre-trim: `handoff-2026-09-10-pre-trim.md`  
 **Архив journal:** [`../journal/archive/README.md`](../journal/archive/README.md)
