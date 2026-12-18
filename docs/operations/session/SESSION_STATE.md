@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **GREEN: Новая карта / bank-form** (2026-12-18) · `promoOfferVisible` · UI не врёт про 11 ₽ · RebillId gaps · Local JS 29/0 · Rails 96/0 · [todo](todo.md) | `/review` · Live после deploy |
+| **REVIEW: Новая карта / bank-form** (2026-12-18) · GREEN `2fc59786` · crit-audit CLEAN · Entire `01MA4NCR…` · CI green [50306185835](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50306185835) · [todo](todo.md) | 👤 deploy апрув · Live Point A |
 | **pay_attempt** (2026-12-17) · `POST /payments/pay_attempt` whitelist → Sentry+log · Checkout стадии · Local PASS · push+deploy | 👤 Point A тап · Sentry `checkout_pay_attempt` |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate OK · canary light PASS | 👤 после client-fix — живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |

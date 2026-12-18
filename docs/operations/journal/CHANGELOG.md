@@ -11,6 +11,13 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-18 — /review: новая карта bank-form + promo UI
+
+- Local JS 29/0 · Rails 96/0 · crit-audit CLEAN · Entire `01MA4NCRK7J4KX33CDAE6DP6SD` на `40202fb2`.
+- CI green [50306185835](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50306185835) (lint fix `e53f871b`).
+- COMPONENT_MAP: не требуется (внутренняя логика промо-текста).
+- ⚠️ Субагенты: перед deploy настаиваем bugbot+security.
+
 ## 2026-12-18 — feat: новая карта bank-form + promo UI cart≤ [GREEN]
 
 - `promoOfferVisible`: текст 11 ₽ только если cart > promo (как `GrowthPromo.price!`).
