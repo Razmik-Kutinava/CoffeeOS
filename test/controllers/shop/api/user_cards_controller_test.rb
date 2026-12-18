@@ -102,6 +102,22 @@ class Shop::Api::UserCardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal false, cards_payload.dig("growth_promo", "eligible")
   end
 
+  test "campaign disabled: growth_promo.eligible false even with verified phone" do
+    @customer.update!(phone_verified: true)
+    PointCampaignSetting.card_binding_promo_for(@tenant.id).update!(enabled: false)
+
+    assert_equal false, cards_payload.dig("growth_promo", "eligible")
+  end
+
+  test "card with RebillId appears in cards list after save" do
+    save_card!(@customer)
+    body = cards_payload
+    assert body["cards"].is_a?(Array)
+    assert body["cards"].any? { |c| c["masked_pan"].to_s.include?("1111") || c["pan"].to_s.include?("1111") }
+    assert body["cards"].none? { |c| c["card_token"].present? }, "API must not leak RebillId/card_token"
+  end
+
+
   test "anonymous growth_promo.amount_rub uses tenant promo_amount_rub" do
     setting = PointCampaignSetting.card_binding_promo_for(@tenant.id)
     setting.update!(config: { "promo_amount_rub" => 15 })

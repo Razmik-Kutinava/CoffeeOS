@@ -74,4 +74,32 @@ class Payments::TbankCallbackRebillBindTest < ActiveSupport::TestCase
       Payments::TbankCallbackJob.perform_now(payload)
     end
   end
+
+  test "CONFIRMED without RebillId keeps payment succeeded but does not save card" do
+    original_new = Payments::TbankPaymentSync.method(:new)
+    Payments::TbankPaymentSync.define_singleton_method(:new) do |**_kwargs|
+      sync = Object.new
+      sync.define_singleton_method(:sync_for_rebill!) { |**| false }
+      sync
+    end
+
+    payload = {
+      "TerminalKey" => "TestTerminal",
+      "OrderId" => @order.id.to_s,
+      "PaymentId" => "pid-rebill-1",
+      "Status" => "CONFIRMED",
+      "Amount" => 30_000
+    }
+
+    assert_no_difference -> { MobilePaymentMethod.where(customer_id: @customer.id).count } do
+      Payments::TbankCallbackJob.perform_now(payload)
+    end
+
+    @payment.reload
+    assert_equal "succeeded", @payment.status.to_s
+    assert_nil MobilePaymentMethod.find_by(customer_id: @customer.id)
+  ensure
+    Payments::TbankPaymentSync.define_singleton_method(:new, original_new)
+  end
 end
+
