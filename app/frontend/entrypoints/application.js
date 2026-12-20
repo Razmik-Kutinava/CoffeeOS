@@ -11,6 +11,12 @@ import { openSupportChat } from "../lib/supportChatAdapter.js"
 import { SUPPORT_TELEGRAM_URL } from "../lib/supportConfig.js"
 import { openTipsService } from "../lib/tipsAdapter.js"
 import { TIPS_SERVICE_URL } from "../lib/tipsConfig.js"
+import { bootShopBrowserSentry } from "../lib/shopBrowserSentry.js"
+
+// Browser Sentry: только при meta sentry-browser-dsn (см. layouts/shop).
+bootShopBrowserSentry().catch((err) => {
+  console.warn("[shop-boot] sentry", err)
+})
 
 function showShopBootError(err) {
   const el = document.getElementById("app")

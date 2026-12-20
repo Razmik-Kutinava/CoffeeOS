@@ -15,6 +15,13 @@
     <% end %>
     <meta name="shop-wallet-available" content="<%= Shop::AppleWallet::Config.available? ? "true" : "false" %>">
     <meta name="action-cable-url" content="<%= ENV.fetch("ACTION_CABLE_URL", "/cable") %>">
+    <% if ENV["SENTRY_BROWSER_DSN"].present? %>
+      <meta name="sentry-browser-dsn" content="<%= ENV["SENTRY_BROWSER_DSN"] %>">
+      <meta name="sentry-environment" content="<%= Rails.env %>">
+    <% end %>
+    <% if ENV["SENTRY_BROWSER_PROBE"].to_s == "1" %>
+      <meta name="sentry-browser-probe" content="1">
+    <% end %>
     <% if Shop::FirebaseConfig.client_configured? %>
       <meta name="firebase-api-key" content="<%= Shop::FirebaseConfig.api_key %>">
       <meta name="firebase-auth-domain" content="<%= Shop::FirebaseConfig.auth_domain %>">

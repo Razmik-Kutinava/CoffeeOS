@@ -23,11 +23,15 @@ Rails.application.configure do
                          "ws://127.0.0.1:3036", "ws://localhost:3036",
                          "http://127.0.0.1:3036", "http://localhost:3036",
                          "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru",
-                         "https://*.nspk.ru", "https://*.t-static.ru"
+                         "https://*.nspk.ru", "https://*.t-static.ru",
+                         "https://*.ingest.sentry.io", "https://*.ingest.de.sentry.io",
+                         "https://*.sentry.io", "https://*.de.sentry.io"
     else
       policy.connect_src :self, :wss,
                          "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru",
-                         "https://*.nspk.ru", "https://*.t-static.ru"
+                         "https://*.nspk.ru", "https://*.t-static.ru",
+                         "https://*.ingest.sentry.io", "https://*.ingest.de.sentry.io",
+                         "https://*.sentry.io", "https://*.de.sentry.io"
     end
     policy.frame_src   :self,
                        "https://*.tinkoff.ru", "https://*.tcsbank.ru", "https://*.tbank.ru"

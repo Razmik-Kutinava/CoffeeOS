@@ -5,7 +5,7 @@
 **Дата:** 2026-12-20 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** Sentry browser витрина — RED→GREEN → probe до deploy  
+**Следующий шаг:** `/review` → push/CI → Fly secret `SENTRY_BROWSER_DSN` → deploy по апруву  
 **Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=2  
 **⚠️ Субагенты:** пора (перед deploy browser Sentry — nudge)  
 **crit-audit:** `CLEAN` · bank-form `2fc59786` · CA-002/003 `fixed`  
@@ -13,7 +13,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Sentry browser на витрине** (2026-12-20) · SPEC · [todo](todo.md) | RED→GREEN → probe `surface=shop` · deploy только апрув |
+| **Sentry browser на витрине** (2026-12-20) · GREEN + probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) event `691e5757…` · `surface=shop` · [todo](todo.md) | `/review` · deploy только апрув |
 | **🚀 Новая карта bank-form + promo UI** (2026-12-18) · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `01MA4P72MAGQAF6J7B8WXGPP9P` · эконом-пачка PASS · [MCP](../milestones/veha_2/artifacts/new_card_tbank_bank_form/mcp/fly_2026-12-18/MCP_RESULT.md) | 👤 live «Картой +» |
 | **pay_attempt телеметрия** (2026-12-17) · стадии tap→gate/request/response/redirect · серверный Sentry · без миграции · push+deploy в этом шаге | 👤 Point A тап · смотреть `pay_attempt_stage` в Sentry |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly image `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate + light canary | 👤 после фикса client — живой тап |

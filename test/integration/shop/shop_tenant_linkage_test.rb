@@ -32,6 +32,13 @@ class Shop::ShopTenantLinkageTest < ActiveSupport::TestCase
     assert_includes layout, "@shop_tenant.id"
   end
 
+  test "layout wires sentry browser dsn meta from env" do
+    layout = File.read(Rails.root.join("app/views/layouts/shop.html.erb"))
+    assert_includes layout, 'name="sentry-browser-dsn"'
+    assert_includes layout, 'ENV["SENTRY_BROWSER_DSN"]'
+    assert_includes layout, 'name="sentry-browser-probe"'
+  end
+
   test "explicit tenant_id resolves to that tenant for pages home logic" do
     tid = ResolveProbe.new({ tenant_id: @tenant_a.id.to_s }).resolved_shop_tenant_id
     assert_equal @tenant_a.id, tid

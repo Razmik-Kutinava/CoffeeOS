@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **Sentry browser на витрине** (2026-12-20) · SPEC → RED · [todo](todo.md) | RED→GREEN → probe event до deploy |
+| **Sentry browser на витрине** (2026-12-20) · GREEN + probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · [todo](todo.md) | `/review` · Fly secret `SENTRY_BROWSER_DSN` · deploy апрув |
 | **🚀 Новая карта / bank-form** (2026-12-18) · image `01MA4P72…` · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · Sentry 0 новых/-2h · MCP smoke PASS | 👤 Live «Картой +» |
 | **pay_attempt** (2026-12-17) · `POST /payments/pay_attempt` whitelist → Sentry+log · Checkout стадии · Local PASS · push+deploy | 👤 Point A тап · Sentry `checkout_pay_attempt` |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate OK · canary light PASS | 👤 после client-fix — живой тап |

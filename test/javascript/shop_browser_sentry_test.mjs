@@ -165,8 +165,8 @@ describe("probeAllowed / maybeCaptureShopProbe", () => {
   it("captures probe message once when allowed and sentry enabled", () => {
     const calls = []
     const Sentry = {
-      captureMessage(msg, opts) {
-        calls.push({ msg, opts })
+      captureEvent(event) {
+        calls.push(event)
         return "probe-event-id"
       }
     }
@@ -180,9 +180,9 @@ describe("probeAllowed / maybeCaptureShopProbe", () => {
     })
     assert.equal(id, "probe-event-id")
     assert.equal(calls.length, 1)
-    assert.equal(calls[0].msg, "shop_browser_sentry_probe")
-    assert.equal(calls[0].opts.level, "info")
-    assert.equal(calls[0].opts.tags?.probe, true)
+    assert.equal(calls[0].message, "shop_browser_sentry_probe")
+    assert.equal(calls[0].level, "info")
+    assert.equal(calls[0].tags?.probe, true)
 
     const again = maybeCaptureShopProbe({
       Sentry,
@@ -199,7 +199,7 @@ describe("probeAllowed / maybeCaptureShopProbe", () => {
   it("does not capture when disabled or probe not allowed", () => {
     const calls = []
     const Sentry = {
-      captureMessage(...args) {
+      captureEvent(...args) {
         calls.push(args)
       }
     }
