@@ -33,6 +33,21 @@ UUID — см. ниже § «Узнать URL без SSH».
 5. Обнови CLI: `fly version` → при необходимости [установка](https://fly.io/docs/flyctl/install/).
 6. **Без SSH** — UUID витрин из логов деплоя (см. ниже) или из УК в браузере.
 
+### 2b. Windows: `fly logs` → «no access token» / skip
+
+**Симптом:** `fly.exe` установлен, `~/.fly/config.yml` есть, но `fly auth whoami` / `fly logs -a coffeeos` → `no access token available`.
+
+**Причина:** на этой машине CLI часто **не подхватывает** `access_token` из config.yml; скрипты в репо уже читают его в `FLY_API_TOKEN`.
+
+**Что делать (агент / ops, без коммита секрета):**
+
+```powershell
+powershell -File bin/fly-tools/with_fly_token.ps1 -- logs -a coffeeos --no-tail
+powershell -File bin/fly-tools/with_fly_token.ps1 -- auth whoami
+```
+
+Или один раз в сессии PowerShell: выставить `FLY_API_TOKEN` из `access_token` в `%USERPROFILE%\.fly\config.yml` (значение **не** печатать и **не** коммитить). Если файла нет — владелец: `fly auth login`.
+
 **SSH не обязателен** для демо, если деплой и `demo:seed` в release прошли успешно.
 
 ### 3. `ensure depot builder failed` / `401 Unauthorized` при `fly deploy`

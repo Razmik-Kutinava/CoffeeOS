@@ -7,7 +7,7 @@
 | ID | Статус | Блокер |
 |----|--------|--------|
 | Карта: живой тап после pay-gate + pay_attempt (2026-12-17) | 🟡 | после deploy: Point A Chrome/PWA · verify→POST /orders · Sentry `pay_attempt_stage` |
-| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly · migrate+secrets light · алерт-mail: ActionMailer→localhost:25 |
+| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly · migrate+secrets light · алерт-mail: код→Brevo (ждёт deploy) · probe Brevo API OK 2026-12-20 |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |

@@ -14,7 +14,13 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
     ENV.delete("PAYMENT_CANARY_LIGHT")
     Payments::CacheCounter.delete(Payments::PaymentFormCanary::LAST_RUN_KEY)
     PaymentFormHostSeen.delete_all
-    ActionMailer::Base.deliveries.clear
+    brevo_calls = []
+    @brevo_calls = brevo_calls
+    @brevo_original = Shop::BrevoClient.method(:deliver_html!)
+    Shop::BrevoClient.define_singleton_method(:deliver_html!) do |**kwargs|
+      brevo_calls << kwargs
+      true
+    end
   end
 
   teardown do
@@ -23,6 +29,7 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
     restore_env("PAYMENT_CANARY_INTERVAL_MINUTES", @interval)
     restore_env("PAYMENT_CANARY_LIGHT", @light)
     Payments::CacheCounter.delete(Payments::PaymentFormCanary::LAST_RUN_KEY)
+    Shop::BrevoClient.define_singleton_method(:deliver_html!, @brevo_original) if @brevo_original
   end
 
   test "a new payment form host alerts sentry and sends mail without the url" do
@@ -40,10 +47,10 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
     assert_equal "pay.canary-new.example", opts[:tags][:host]
     refute_match(/secret-token/, calls.inspect)
 
-    mail = ActionMailer::Base.deliveries.last
-    assert_equal [ "ops@example.com" ], mail.to
-    assert_match(/pay\.canary-new\.example/, mail.body.decoded)
-    refute_match(/secret-token/, mail.body.decoded)
+    mail = @brevo_calls.last
+    assert_equal "ops@example.com", mail[:to]
+    assert_match(/pay\.canary-new\.example/, mail[:html_content].to_s)
+    refute_match(/secret-token/, mail.inspect)
   end
 
   test "dns failure on the form host alerts with the reason" do
@@ -57,7 +64,7 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
 
     reasons = calls.map { |_message, opts| opts[:tags][:reason] }
     assert_includes reasons, "DNS"
-    assert_match(/DNS/, ActionMailer::Base.deliveries.last.subject)
+    assert_match(/DNS/, @brevo_calls.last[:subject])
   end
 
   test "default interval is one hour and a fresh run is skipped until it is due" do
@@ -94,7 +101,7 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
     assert_equal 0, created
     hosts = calls.map { |_message, opts| opts[:tags][:host] }
     assert_equal [ "pay.tbank-online.com" ], hosts.uniq
-    assert_match(/DNS/, ActionMailer::Base.deliveries.last.subject)
+    assert_match(/DNS/, @brevo_calls.last[:subject])
   end
 
   test "full run reports api host problems under the api host" do
@@ -110,7 +117,18 @@ class Payments::PaymentFormCanaryTest < ActiveSupport::TestCase
       .select { |_message, opts| opts[:tags][:reason] == "DNS" }
       .map { |_message, opts| opts[:tags][:host] }
     assert_equal [ "securepay.tinkoff.ru" ], dns_hosts
-    assert_match(/securepay\.tinkoff\.ru/, ActionMailer::Base.deliveries.last.body.decoded)
+    assert_match(/securepay\.tinkoff\.ru/, @brevo_calls.last[:html_content].to_s)
+  end
+
+  test "blank PAYMENT_ALERT_EMAIL skips brevo" do
+    ENV.delete("PAYMENT_ALERT_EMAIL")
+    Payments::PaymentFormCanary.call(
+      probe: -> { "https://pay.canary-new.example/form" },
+      dns: ->(_host) { nil },
+      tls: ->(_host) { nil },
+      sentry: sink([])
+    )
+    assert_empty @brevo_calls
   end
 
   test "api host check still runs when init probe raises" do

@@ -60,7 +60,7 @@ alwaysApply: false
 | Где | Смотреть | Норма |
 |-----|----------|-------|
 | **Sentry** | Issues → Unresolved → **24ч** (не Recommended / 14д) | нет новых после этой версии; старьё Resolve |
-| **Fly logs** | `fly logs -a coffeeos` | нет 5xx / Exception; poll Point A 200 каждые ~8с — шум, не авария |
+| **Fly logs** | `fly logs -a coffeeos` (Windows skip → `bin/fly-tools/with_fly_token.ps1 -- logs -a coffeeos --no-tail`) | нет 5xx / Exception; poll Point A 200 каждые ~8с — шум, не авария |
 | **Neon** | Billing + Monitoring Last day | CPU ~0.25, не к Max 8; deadlocks 0; баннер $15 = алерт лимита, не падение |
 | **УК Point A** | лента **сегодня/вчера**; Транзакции 24ч | не чинить очередь 200+ / `pending_payment` с мая — демо-мусор |
 | **MCP Point A** | tenant выше + артефакт в `artifacts/…/mcp/` | PASS / skip+почему; **не** OTP/PAN/имя в профиль Арама |

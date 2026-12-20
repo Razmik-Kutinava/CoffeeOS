@@ -39,7 +39,9 @@ Sentry: `Payment API unavailable`, теги `component=tbankApi` и `reason` (`D
 
 ### Канарейка
 
-`Payments::PaymentFormCanaryJob` тикает каждые 15 минут, а выполняется по `PAYMENT_CANARY_INTERVAL_MINUTES` (по умолчанию 60 — раз в час). Полный прогон: Init на минимальную сумму и сразу Cancel, затем DNS и срок сертификата. `PAYMENT_CANARY_LIGHT=1` — только DNS и сертификат уже известных хостов формы и API, без Init. Новый хост, ошибка DNS или TLS — Sentry и письмо на `PAYMENT_ALERT_EMAIL`. Выключить: `PAYMENT_CANARY=0`.
+`Payments::PaymentFormCanaryJob` тикает каждые 15 минут, а выполняется по `PAYMENT_CANARY_INTERVAL_MINUTES` (по умолчанию 60 — раз в час). Полный прогон: Init на минимальную сумму и сразу Cancel, затем DNS и срок сертификата. `PAYMENT_CANARY_LIGHT=1` — только DNS и сертификат уже известных хостов формы и API, без Init. Новый хост, ошибка DNS или TLS — Sentry и письмо на `PAYMENT_ALERT_EMAIL` через **Brevo** (`Shop::BrevoClient` + `MAIL_FROM` / `BREVO_API_KEY`), не ActionMailer→localhost:25. Пустой `PAYMENT_ALERT_EMAIL` — no-op. Выключить: `PAYMENT_CANARY=0`.
+
+**Probe письма (после деплоя кода):** `bin/rails payments:alert_probe` на Fly (machine exec) — тема `[probe] CoffeeOS payment alert`.
 
 Запасного официального адреса API у банка в документации нет. `PAYMENT_API_BASE_URLS` пустой — запросы идут только на `https://securepay.tinkoff.ru/v2`. Код failover остаётся: второй адрес заработает, когда его зададут в переменной.
 

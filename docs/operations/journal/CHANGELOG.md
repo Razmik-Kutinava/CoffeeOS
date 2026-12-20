@@ -11,6 +11,15 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-20 — ops: Fly logs token + payment-alert → Brevo
+
+- Windows `fly logs` skip: CLI не читает `~/.fly/config.yml` → `bin/fly-tools/with_fly_token.ps1` (+ docs FLY_DEMO_STAND / dev-gates).
+- `PaymentAlertEmailDelivery` → `Shop::BrevoClient` (как чек/OTP); `from` = `MAIL_FROM`; пустой `PAYMENT_ALERT_EMAIL` — no-op.
+- Rake `payments:alert_probe`; тесты canary/mailer зона 9/0.
+- Live: Fly logs PASS · Brevo probe `{"ok":true,"mode":"API"}` на `PAYMENT_ALERT_EMAIL` · Point A `/up`+shop 200.
+- Secrets на Fly уже есть (`PAYMENT_ALERT_EMAIL`, `BREVO_API_KEY`, `MAIL_FROM`) — новых не нужно.
+- 👤 подтвердить inbox «пришло» · **deploy кода** (апрув) чтобы канарейка не била localhost:25.
+
 ## 2026-12-18 — 🚀 deploy: bank-form + promoOfferVisible
 
 - GHA [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `deployment-01MA4P72MAGQAF6J7B8WXGPP9P` · HEAD `2770c9e9`.

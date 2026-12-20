@@ -9,6 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
+| **Fly token + payment-alert Brevo** (2026-12-20) · logs PASS · Brevo probe OK · код локально | 👤 inbox «пришло» · апрув **deploy** canary→Brevo |
 | **Sentry browser на витрине** (2026-12-20) · GREEN + probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · [todo](todo.md) | `/review` · Fly secret `SENTRY_BROWSER_DSN` · deploy апрув |
 | **🚀 Новая карта / bank-form** (2026-12-18) · image `01MA4P72…` · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · Sentry 0 новых/-2h · MCP smoke PASS | 👤 Live «Картой +» |
 | **pay_attempt** (2026-12-17) · `POST /payments/pay_attempt` whitelist → Sentry+log · Checkout стадии · Local PASS · push+deploy | 👤 Point A тап · Sentry `checkout_pay_attempt` |

@@ -5,14 +5,15 @@
 **Дата:** 2026-12-20 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** `/review` → push/CI → Fly secret `SENTRY_BROWSER_DSN` → deploy по апруву  
+**Следующий шаг:** 👤 inbox payment-alert + апрув deploy (canary→Brevo); параллельно Sentry browser `/review`  
 **Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=2  
-**⚠️ Субагенты:** пора (перед deploy browser Sentry — nudge)  
+**⚠️ Субагенты:** пора (перед deploy — nudge)  
 **crit-audit:** `CLEAN` · bank-form `2fc59786` · CA-002/003 `fixed`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
+| **Fly token + payment-alert Brevo** (2026-12-20) · `with_fly_token.ps1` · `PaymentAlertEmailDelivery` · probe Brevo API OK | 👤 «пришло» · **deploy** (апрув) |
 | **Sentry browser на витрине** (2026-12-20) · GREEN + probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) event `691e5757…` · `surface=shop` · [todo](todo.md) | `/review` · deploy только апрув |
 | **🚀 Новая карта bank-form + promo UI** (2026-12-18) · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `01MA4P72MAGQAF6J7B8WXGPP9P` · эконом-пачка PASS · [MCP](../milestones/veha_2/artifacts/new_card_tbank_bank_form/mcp/fly_2026-12-18/MCP_RESULT.md) | 👤 live «Картой +» |
 | **pay_attempt телеметрия** (2026-12-17) · стадии tap→gate/request/response/redirect · серверный Sentry · без миграции · push+deploy в этом шаге | 👤 Point A тап · смотреть `pay_attempt_stage` в Sentry |

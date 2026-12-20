@@ -145,12 +145,14 @@ module Payments
       else
         "Payment canary: #{reasons.join(", ")}"
       end
-      PaymentAlertMailer.host_alert(
+      PaymentAlertEmailDelivery.deliver!(
         to: to,
         subject: subject,
         host: result.host,
         reasons: reasons
-      ).deliver_now
+      )
+    rescue Shop::BrevoClient::Error => e
+      Rails.logger.warn("[PaymentCanary] alert mail failed: #{e.class}: #{e.message}")
     end
   end
 end
