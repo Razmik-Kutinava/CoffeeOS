@@ -11,6 +11,13 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-20 — /review + deploy: browser Sentry + payment-alert Brevo
+
+- Два коммита: `e4f31141` shop `@sentry/browser` (meta DSN, scrub, CSP de ingest, probe) · `ff7659b2` canary alerts → Brevo.
+- Local: JS sentry 9/0 · linkage 5/0 · payment_alert 1/0 · canary 9/0 · crit-audit CLEAN · Entire attach на REVIEW.
+- Push → CI → deploy (апрув владельца) · Fly secret `SENTRY_BROWSER_DSN` (тот же public DSN проекта `ruby`).
+- ⚠️ Субагенты: nudge перед deploy (не блокер).
+
 ## 2026-12-20 — ops: Fly logs token + payment-alert → Brevo
 
 - Windows `fly logs` skip: CLI не читает `~/.fly/config.yml` → `bin/fly-tools/with_fly_token.ps1` (+ docs FLY_DEMO_STAND / dev-gates).
