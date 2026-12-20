@@ -1,0 +1,68 @@
+<timestamp>Sunday, Dec 20, 2026, 4:43 PM (UTC+4)</timestamp>
+<message_address>t0u</message_address>
+
+Ниже текст — можно **вставить целиком** в новый диалог.
+
+---
+
+## Задача: Sentry в витрине гостя (browser SDK)
+
+### Цель
+На витрине `/shop` ловить JS-ошибки и необработанные промисы **в браузере гостя** и слать их в Sentry. Сейчас Sentry только на сервере (`config/initializers/sentry.rb` + `SENTRY_DSN`). В changelog прямо: browser SDK на витрине пока нет. Серверные хуки `pay_attempt` / `form_event` **не трогать** — они остаются.
+
+### Зачем
+Без этого косяк в телефоне гостя (белый экран, упал checkout) часто не виден, пока не пожалуются.
+
+### Контекст (куда лезть)
+- Вход витрины: `app/frontend/entrypoints/application.js`
+- Layout: `app/views/layouts/shop.html.erb` (уже есть meta для firebase и т.п. — тот же паттерн для DSN)
+- Серверный Sentry: `config/initializers/sentry.rb`, `SentryNoiseFilter`, `.env.example` → `SENTRY_DSN=`
+- В `package.json` **нет** `@sentry/*` — ставить browser SDK осознанно
+- Стиль: SBR (SPEC → RED → GREEN), commit+ops по правилам CoffeeOS; **deploy только с апрува владельца**
+
+### Сделать
+1. Подключить `@sentry/browser` (или актуальный пакет под Vite/Svelte в этом репо).
+2. Инициализация **только на витрине**, при старте `application.js` (до/рядом с mount), **только если DSN задан**.
+3. DSN для браузера: отдельный env (например `SENTRY_BROWSER_DSN` / `VITE_…` / meta в layout) — **не хардкодить**, не светить серверные секреты. Можно тот же public DSN проекта, что уже в Sentry (DSN клиента и так публичный).
+4. Теги минимум: `surface=shop`, `tenant_id` из meta `shop-tenant-id` (если есть), `environment` = Rails.env / Fly.
+5. `sendDefaultPii: false` — как на сервере. Не слать телефон, email, токены, полные payment URL, тела карт.
+6. Ловить: `Error` / unhandledrejection. Не заливать шумом (resize, network offline — по вкусу фильтр, как `SentryNoiseFilter` на сервере).
+7. Тесты: unit/интеграция — init при DSN / no-op без DSN; при необходимости один тест на scrub/фильтр.
+
+### Не делать
+- Не рефакторить оплату / CartSheet «заодно»
+- Не менять серверный Sentry init без нужды
+- Не деплоить без явного «деплой»
+- Не писать шпаргалки/доки сверх минимума в ops (SESSION/CHANGELOG/HANDOFF по канону коммита)
+
+### Проверка ДО деплоя (обязательно — владелец хочет увидеть, что сработало)
+
+Сделать **явный probe**, который можно прогнать локально / на стенде **до prod**:
+
+1. **Автотест (RED→GREEN):** при заданном DSN (или mock transport) событие уходит в sink; без DSN — тишина.
+2. **Ручной probe до prod:**  
+   - флаг только для non-prod или секретный query/жест (например `?sentry_probe=1` **только** если `Rails.env` не production **или** env `SENTRY_BROWSER_PROBE=1`);  
+   - по флагу один раз `Sentry.captureMessage("shop_browser_sentry_probe", { level: "info", tags: { probe: true } })`;  
+   - в отчёте агента: **ссылка/id события в Sentry** или скрин/issue key.  
+3. **Критерий «ок, можно деплоить»:** владелец видит в Sentry событие с тегом `surface=shop` (и `probe` если probe). Без этого — **не пушить на prod / не деплоить**.
+4. После апрува деплоя — тот же смысл на Point A (один probe или реальная ошибка), эконом-пачка: Sentry → Point A.
+
+### DoD
+| # | Критерий |
+|---|----------|
+| 1 | На витрине при DSN инициализируется browser Sentry |
+| 2 | Без DSN витрина не падает и ничего не шлёт |
+| 3 | Нет PII в событиях |
+| 4 | Тесты зоны зелёные |
+| 5 | **До деплоя** есть доказательство в Sentry (`shop_browser_sentry_probe` или аналог) |
+| 6 | Коммит + ops; deploy только по апруву |
+
+### Отчёт агента (формат)
+Сделано | Не сделано · Коммит · Local PASS · **Sentry probe: PASS + event id/url** · Fly MCP / deploy: skip пока нет апрува · Next: ждать «деплой» / апрув владельца по событию в Sentry
+
+### Старт
+Прочитай шапки `HANDOFF.md` / `SESSION_STATE.md` / `ISSUES` «Открыто», затем SPEC с путями файлов → RED → GREEN. Не звать explore «на всякий» — пути выше уже даны.
+
+---
+
+Кратко для тебя как заказчика проверки: **пока в Sentry не появилось событие с витрины (**`surface=shop`**) — деплой не даёшь.**
