@@ -95,4 +95,9 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "jwt", "~> 2.9"
+# CVE floor: GHSA-gp6v-qjfx-hrxc (nbf type confusion) — need ≥3.3.1
+gem "jwt", "~> 3.3", ">= 3.3.1"
+# CVE floor: trix XSS GHSA-9r93 / GHSA-gvfx — need ≥2.1.20
+gem "action_text-trix", ">= 2.1.20"
+# CVE floor: crass CSS sanitizer bypass — need ≥1.0.10
+gem "crass", ">= 1.0.10"
