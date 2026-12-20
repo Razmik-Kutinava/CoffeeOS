@@ -2,14 +2,15 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-12-18 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
+**Дата:** 2026-12-20 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
-**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=1  
-**⚠️ Субагенты:** пора (1 задача с pay-attempt; оплата — перед deploy настаиваем bugbot+security)
+**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=2  
+**⚠️ Субагенты:** пора (2 задачи с pay-attempt; перед deploy browser Sentry — nudge)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **🚀 Новая карта / bank-form** (2026-12-18) · image `01MA4P72…` · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · Sentry 0 новых/-2h · MCP smoke PASS · [todo](todo.md) | 👤 Live «Картой +» |
+| **Sentry browser на витрине** (2026-12-20) · SPEC → RED · [todo](todo.md) | RED→GREEN → probe event до deploy |
+| **🚀 Новая карта / bank-form** (2026-12-18) · image `01MA4P72…` · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · Sentry 0 новых/-2h · MCP smoke PASS | 👤 Live «Картой +» |
 | **pay_attempt** (2026-12-17) · `POST /payments/pay_attempt` whitelist → Sentry+log · Checkout стадии · Local PASS · push+deploy | 👤 Point A тап · Sentry `checkout_pay_attempt` |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate OK · canary light PASS | 👤 после client-fix — живой тап |
 | **«Картой +»: подсказка формы банка** (2026-12-14) · на проде `7633d5e9` · CI green · deploy `01M9TEM3…` · бандл Point A содержит подсказку и галочку · Sentry 24h 0 новых | 👤 живой тап после выката allowlist |
