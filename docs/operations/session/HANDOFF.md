@@ -5,17 +5,17 @@
 **Дата:** 2026-12-20 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** push/CI → Fly secret `SENTRY_BROWSER_DSN` → deploy (апрув дан)  
-**Субагенты-батч:** last=pay-attempt 2026-12-17 · tasks_since=2  
-**⚠️ Субагенты:** пора (перед deploy — nudge; не блокер)  
+**Следующий шаг:** 👤 live «Картой +» / inbox payment-alert · опционально Point A `?sentry_probe=1` с `SENTRY_BROWSER_PROBE=1`  
+**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=0  
+**⚠️ Субагенты:** сброс после батча deploy  
 **crit-audit:** `CLEAN` · `ff7659b2` · CA-002/003 `fixed`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **REVIEW+deploy батч** (2026-12-20) · Sentry browser + payment-alert Brevo · Local PASS · crit CLEAN · [todo](todo.md) | CI → deploy → эконом-пачка |
-| **Fly token + payment-alert Brevo** (2026-12-20) · `PaymentAlertEmailDelivery` · probe Brevo OK | 👤 inbox «пришло» |
-| **Sentry browser** · probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) | secret + Point A после deploy |
+| **🚀 browser Sentry + payment-alert Brevo** (2026-12-20) · image `01MA9S86…` · deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) | 👤 live / inbox |
+| **Sentry browser** · probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · meta DSN на Point A | опционально prod probe |
+| **payment-alert Brevo** · на проде | 👤 «пришло» |
 | **🚀 Новая карта bank-form + promo UI** (2026-12-18) · deploy [50307364799](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50307364799) · image `01MA4P72MAGQAF6J7B8WXGPP9P` · эконом-пачка PASS · [MCP](../milestones/veha_2/artifacts/new_card_tbank_bank_form/mcp/fly_2026-12-18/MCP_RESULT.md) | 👤 live «Картой +» |
 | **pay_attempt телеметрия** (2026-12-17) · стадии tap→gate/request/response/redirect · серверный Sentry · без миграции · push+deploy в этом шаге | 👤 Point A тап · смотреть `pay_attempt_stage` в Sentry |
 | **Домен формы и API не режет оплату** (2026-12-16) · Fly image `01M9ZJ1RJ65XZFP7K2Y75X676G` · migrate + light canary | 👤 после фикса client — живой тап |

@@ -11,11 +11,17 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-20 — 🚀 deploy: browser Sentry + payment-alert Brevo
+
+- GHA deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · image `deployment-01MA9S86R8BH3TAPT88DTZ322B` · v537 · HEAD `f41c5a81`.
+- Fly secret `SENTRY_BROWSER_DSN` · Point A meta DSN + shop 200 · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md).
+- CI fix: jwt≥3.3.1 / trix≥2.1.20 / crass≥1.0.10 (`f41c5a81`) после bundler-audit RED.
+
 ## 2026-12-20 — /review + deploy: browser Sentry + payment-alert Brevo
 
 - Два коммита: `e4f31141` shop `@sentry/browser` (meta DSN, scrub, CSP de ingest, probe) · `ff7659b2` canary alerts → Brevo.
-- Local: JS sentry 9/0 · linkage 5/0 · payment_alert 1/0 · canary 9/0 · crit-audit CLEAN · Entire attach на REVIEW.
-- Push → CI → deploy (апрув владельца) · Fly secret `SENTRY_BROWSER_DSN` (тот же public DSN проекта `ruby`).
+- Local: JS sentry 9/0 · linkage 5/0 · payment_alert 1/0 · canary 9/0 · crit-audit CLEAN · Entire `01MA9RF6BRM7ZTWTBNQW9A3PF0` на `78603bf6`.
+- CI green [50628932526](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50628932526) (+ Semgrep/CodeQL).
 - ⚠️ Субагенты: nudge перед deploy (не блокер).
 
 ## 2026-12-20 — ops: Fly logs token + payment-alert → Brevo
