@@ -92,4 +92,42 @@ class PaymentReturnsControllerTest < ActionDispatch::IntegrationTest
     get "/payment/success", params: { order_id: @order.id, reconnect_token: token }
     assert_redirected_to %r{reconnect_token=}
   end
+
+  # RUBY-1X / RUBY-1Y: запрос на codeblack.coffee, TBANK_RETURN_URL = coffeeos.fly.dev → 500 OpenRedirectError
+  test "success redirects to TBANK_RETURN_URL host even when request host differs" do
+    with_return_url("https://coffeeos.fly.dev") do
+      host! "codeblack.coffee"
+      get "/payment/success", params: { order_id: @order.id }
+    end
+
+    assert_response :redirect
+    assert_match %r{\Ahttps://coffeeos\.fly\.dev/shop\?tenant_id=#{@tenant.id}#/payment-result\?status=success}, response.location
+  end
+
+  test "fail without order_id redirects instead of 500 when hosts differ" do
+    with_return_url("https://coffeeos.fly.dev") do
+      host! "codeblack.coffee"
+      get "/payment/fail"
+    end
+
+    assert_response :redirect
+    assert_match %r{\Ahttps://coffeeos\.fly\.dev/shop#/payment-result\?status=fail&order_id=\z}, response.location
+  end
+
+  test "order_id is escaped in redirect hash" do
+    get "/payment/success", params: { order_id: "x&status=success" }
+
+    assert_response :redirect
+    assert_includes response.location, "order_id=x%26status%3Dsuccess"
+  end
+
+  private
+
+  def with_return_url(url)
+    prev = ENV["TBANK_RETURN_URL"]
+    ENV["TBANK_RETURN_URL"] = url
+    yield
+  ensure
+    ENV["TBANK_RETURN_URL"] = prev
+  end
 end

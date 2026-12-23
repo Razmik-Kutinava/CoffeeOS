@@ -49,6 +49,26 @@ class SentryNoiseFilterTest < ActiveSupport::TestCase
     assert SentryNoiseFilter.drop?(event, hint)
   end
 
+  # RUBY-1M: опечатка в stdin-скрипте runner
+  test "drops SyntaxError from rails runner" do
+    event = Event.new(transaction: "bin/rails", tags: { "source" => "runner" })
+    hint = { exception: SyntaxError.new("stdin:19: syntax errors found") }
+    assert SentryNoiseFilter.drop?(event, hint)
+  end
+
+  # RUBY-27: ops-скрипт runner сравнивает bytea с UTF-8
+  test "drops Encoding::CompatibilityError from rails runner" do
+    event = Event.new(transaction: nil, tags: { "source" => "runner" })
+    hint = { exception: Encoding::CompatibilityError.new("incompatible character encodings") }
+    assert SentryNoiseFilter.drop?(event, hint)
+  end
+
+  test "keeps Encoding::CompatibilityError from shop HTTP" do
+    event = Event.new(transaction: "Shop::Api::OrdersController#show", tags: {})
+    hint = { exception: Encoding::CompatibilityError.new("incompatible character encodings") }
+    refute SentryNoiseFilter.drop?(event, hint)
+  end
+
   test "keeps NameError from shop HTTP" do
     event = Event.new(transaction: "Shop::Api::ProductsController#show")
     hint = { exception: NameError.new("uninitialized constant Customer") }
