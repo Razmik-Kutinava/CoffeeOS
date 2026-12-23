@@ -6,6 +6,7 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
+| Возврат из банка 500 `OpenRedirectError` (RUBY-1X/1Y, 2026-12-23) | 🟡 | запрос на `codeblack.coffee`, `TBANK_RETURN_URL`=`coffeeos.fly.dev` · fix `13e7cb34` локально · ждёт push+deploy (апрув) |
 | Карта: живой тап после pay-gate + pay_attempt (2026-12-17) | 🟡 | после deploy: Point A Chrome/PWA · verify→POST /orders · Sentry `pay_attempt_stage` |
 | Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly · migrate+secrets light · алерт-mail: код→Brevo (ждёт deploy) · probe Brevo API OK 2026-12-20 |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |

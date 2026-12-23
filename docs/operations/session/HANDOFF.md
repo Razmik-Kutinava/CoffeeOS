@@ -2,17 +2,18 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-12-20 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
+**Дата:** 2026-12-23 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 live «Картой +» / inbox payment-alert · опционально Point A `?sentry_probe=1` с `SENTRY_BROWSER_PROBE=1`  
-**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=0  
-**⚠️ Субагенты:** сброс после батча deploy  
+**Следующий шаг:** 👤 апрув push+deploy fix RUBY-1X/1Y (`13e7cb34`) · live «Картой +» / inbox payment-alert  
+**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=1  
+**⚠️ Субагенты:** оплата — настаиваем прогнать bugbot+security перед деплоем (не блокер)  
 **crit-audit:** `CLEAN` · `ff7659b2` · CA-002/003 `fixed`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
+| **fix Sentry RUBY-1X/1Y** (2026-12-23) · `PaymentReturnsController` `allow_other_host` (хост из ENV) + escape `order_id` · `SentryNoiseFilter` SyntaxError/Encoding из runner · RED `0be914e9` → GREEN `13e7cb34` · 210 PASS | 👤 push+deploy (апрув) → Sentry resolve 1X/1Y |
 | **🚀 browser Sentry + payment-alert Brevo** (2026-12-20) · image `01MA9S86…` · deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) | 👤 live / inbox |
 | **Sentry browser** · probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · meta DSN на Point A | опционально prod probe |
 | **payment-alert Brevo** · на проде | 👤 «пришло» |

@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-23 — fix: Sentry RUBY-1X/1Y возврат из банка + шум runner
+
+- `PaymentReturnsController`: `redirect_to …, allow_other_host: true` (хост только из ENV `TBANK_RETURN_URL`), `order_id` через `CGI.escape` — убран 500 при запросе на другой домен (`codeblack.coffee` → `coffeeos.fly.dev`).
+- `SentryNoiseFilter`: `SyntaxError`, `Encoding::CompatibilityError` из runner/console не шлём (RUBY-1M, RUBY-27).
+- RED `0be914e9` → GREEN `13e7cb34` · 210 тестов PASS · без push/deploy.
+
 ## 2026-12-20 — 🚀 deploy: browser Sentry + payment-alert Brevo
 
 - GHA deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · image `deployment-01MA9S86R8BH3TAPT88DTZ322B` · v537 · HEAD `f41c5a81`.
