@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Sentry: не слать шум деплоя/консоли (RUBY-10..1C, RUBY-16, RUBY-1F).
+# Sentry: не слать шум деплоя/консоли (RUBY-10..1C, RUBY-16, RUBY-1F, RUBY-1M, RUBY-27).
 # Гостевые HTTP-ошибки не трогаем.
 module SentryNoiseFilter
   DROPPED_CLASSES = %w[
@@ -17,6 +17,8 @@ module SentryNoiseFilter
     ActiveRecord::StatementInvalid
     ActiveRecord::ConfigurationError
     ActiveModel::UnknownAttributeError
+    SyntaxError
+    Encoding::CompatibilityError
   ].freeze
 
   def self.drop?(event, hint = {})
