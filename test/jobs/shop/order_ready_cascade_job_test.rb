@@ -43,6 +43,15 @@ class Shop::OrderReadyCascadeJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "#39 Patch 2 cascade job defers enqueue until transaction commit" do
+    assert Shop::OrderReadyCascadeJob.enqueue_after_transaction_commit,
+           "OrderReadyCascadeJob must wait for COMMIT of the outer barista transaction"
+    assert_not ApplicationJob.enqueue_after_transaction_commit,
+               "ApplicationJob must stay globally immediate"
+    assert_not Shop::ReadyPushJob.enqueue_after_transaction_commit,
+               "ReadyPushJob is TASK_122, not this patch"
+  end
+
   test "#39 v2 ReadyPushJob still enqueues on first ready alongside cascade path" do
     fresh = Order.create!(
       tenant_id: @tenant.id,
