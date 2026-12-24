@@ -15,7 +15,7 @@
 
 - OTP нового телефона при занятой verified-сессии создаёт отдельный `mobile_customers`; карты и телефон прежнего аккаунта не перезаписываются.
 - Checkout сбрасывает `savedCards` при смене телефона и новой OTP. Уникальный индекс `card_hash` не меняли. СБП / RebillId / `GetCardList` не трогали.
-- Local: Rails 42/0 · JS 2/0 · crit-audit CLEAN. RED `d6c3a533` → GREEN `0911f48c`. Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ`. Deploy — апрув.
+- Local: Rails 42/0 · JS 2/0 · crit-audit CLEAN. RED `d6c3a533` → GREEN `0911f48c`. Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ`. CI green [51603934233](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51603934233) + Semgrep/CodeQL. Deploy — апрув.
 
 ## 2026-12-24 — docs: SPEC TASK_123 (изоляция платёжных профилей)
 

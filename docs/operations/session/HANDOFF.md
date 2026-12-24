@@ -13,7 +13,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_123 REVIEW** (2026-12-24) · OTP B создаёт свой customer · GREEN `0911f48c` · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · [todo](todo.md) | 👤 deploy |
+| **TASK_123 REVIEW** (2026-12-24) · OTP B создаёт свой customer · GREEN `0911f48c` · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · CI green · [todo](todo.md) | 👤 deploy |
 | **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · Entire `01MAM3BAQPRYXMHGTHW9DTW5R9` · CI green · [todo](todo.md) | 👤 deploy |
 | **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
 | **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · push вместе с Патчем 2 · CI green | 👤 deploy → Sentry resolve 1X/1Y |

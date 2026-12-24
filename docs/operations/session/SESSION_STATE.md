@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_123 REVIEW** (2026-12-24) · OTP B не перезаписывает A · GREEN `0911f48c` · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · [todo](todo.md) | 👤 deploy TASK_123 (апрув) |
+| **TASK_123 REVIEW** (2026-12-24) · OTP B не перезаписывает A · GREEN `0911f48c` · CI green · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · [todo](todo.md) | 👤 deploy TASK_123 (апрув) |
 | **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · CI green · [todo](todo.md) | 👤 deploy |
 | **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
 | **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · ушёл тем же push · CI green | 👤 deploy → Sentry resolve 1X/1Y |
