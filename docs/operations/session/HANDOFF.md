@@ -5,18 +5,19 @@
 **Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 deploy TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y (апрув)  
+**Следующий шаг:** 👤 live-приёмка v538: OTP двух телефонов / ready push+SMS / возврат банка  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=4  
-**⚠️ Субагенты:** пора · оплата TASK_123 / статусы — настаиваем прогнать bugbot+security перед деплоем (не блокер)  
+**⚠️ Субагенты:** пора · оплата TASK_123 / статусы — настаиваем прогнать bugbot+security (не блокер; деплой уже сделан)  
 **crit-audit:** `CLEAN` · `0911f48c` · CA-002/003 `fixed`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_123 REVIEW** (2026-12-24) · OTP B создаёт свой customer · GREEN `0911f48c` · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · CI green · [todo](todo.md) | 👤 deploy |
-| **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · Entire `01MAM3BAQPRYXMHGTHW9DTW5R9` · CI green · [todo](todo.md) | 👤 deploy |
-| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
-| **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · push вместе с Патчем 2 · CI green | 👤 deploy → Sentry resolve 1X/1Y |
+| **🚀 v538** (2026-12-24) · TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · deploy [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · эконом PASS · [MCP](../milestones/veha_2/artifacts/mcp/fly_v538_2026-12-24/MCP_RESULT.md) · [todo](todo.md) | 👤 live |
+| **TASK_123** на Fly v538 · OTP B свой customer · GREEN `0911f48c` | 👤 два телефона, карты не смешиваются |
+| **TASK_122** на Fly v538 · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` | 👤 ready → push |
+| **#39 Патч 2** на Fly v538 · cascade job после COMMIT · GREEN `97467574` | 👤 ready → SMS |
+| **RUBY-1X/1Y resolved** · `codeblack.coffee/payment/*` → 302 · fix `13e7cb34` | 👤 живой возврат с банка |
 | **🚀 browser Sentry + payment-alert Brevo** (2026-12-20) · image `01MA9S86…` · deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) | 👤 live / inbox |
 | **Sentry browser** · probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · meta DSN на Point A | опционально prod probe |
 | **payment-alert Brevo** · на проде | 👤 «пришло» |

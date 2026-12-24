@@ -5,14 +5,15 @@
 **Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=4  
-**⚠️ Субагенты:** пора (4 задачи с батча) · оплата TASK_123 + статусы перед deploy — настаиваем прогнать bugbot+security перед деплоем (не блокер)
+**⚠️ Субагенты:** пора (4 задачи с батча) · оплата TASK_123 + статусы — настаиваем прогнать bugbot+security (не блокер; деплой уже на v538)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_123 REVIEW** (2026-12-24) · OTP B не перезаписывает A · GREEN `0911f48c` · CI green · Entire `01MAM6STAYHVJZ8KS4M5Y5KQWZ` · [todo](todo.md) | 👤 deploy TASK_123 (апрув) |
-| **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · CI green · [todo](todo.md) | 👤 deploy |
-| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
-| **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · ушёл тем же push · CI green | 👤 deploy → Sentry resolve 1X/1Y |
+| **🚀 v538** (2026-12-24) · TASK_123+122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · Sentry 24h 0 новых · logs 5xx 0 · MCP PASS · [todo](todo.md) | 👤 live OTP / ready / банк |
+| **TASK_123** на Fly · checkout сброс карт · `/user/cards` 401 без сессии | 👤 два телефона |
+| **TASK_122** на Fly · `ReadyPushJob` после COMMIT | 👤 ready → push |
+| **#39 Патч 2** на Fly · cascade после COMMIT | 👤 ready → SMS |
+| **RUBY-1X/1Y** resolved · return 302 | 👤 живой SuccessURL |
 | **🚀 browser Sentry + payment-alert** (2026-12-20) · image `01MA9S86…` · эконом PASS · [todo](todo.md) | 👤 live / inbox |
 | **Sentry browser** · meta DSN Point A · [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) | опционально prod probe |
 | **payment-alert Brevo** · на проде | 👤 «пришло» |

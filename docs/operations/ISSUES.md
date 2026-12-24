@@ -6,9 +6,8 @@
 
 | ID | Статус | Блокер |
 |----|--------|--------|
-| Возврат из банка 500 `OpenRedirectError` (RUBY-1X/1Y, 2026-12-23) | 🟡 | запрос на `codeblack.coffee`, `TBANK_RETURN_URL`=`coffeeos.fly.dev` · fix `13e7cb34` на `develop` · CI green · ждёт deploy (апрув) |
 | Карта: живой тап после pay-gate + pay_attempt (2026-12-17) | 🟡 | после deploy: Point A Chrome/PWA · verify→POST /orders · Sentry `pay_attempt_stage` |
-| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly · migrate+secrets light · алерт-mail: код→Brevo (ждёт deploy) · probe Brevo API OK 2026-12-20 |
+| Карта: живой тап после смены домена формы (2026-12-15) | 🟡 | на Fly · migrate+secrets light · алерт-mail: код→Brevo · probe Brevo API OK 2026-12-20 · v538 на проде |
 | Установка service worker пишет старый снимок cookie-сессии (2026-10-28, v518) | 🟡 | SW `cache.addAll(["/shop", …])` → cookie со старым снимком; варианты omit credentials / не писать cookie в PwaController / принять · [MCP v518](milestones/veha_2/artifacts/mcp/fly_v518_2026-10-28/MCP_RESULT.md) |
 | Витрина открывается для кухни (2026-10-28) | 🟡 | `with_shop_tenant!` без фильтра типа точки · отдельная задача |
 | RLS в production не действует (TASK_119) | 🟡 | `BYPASSRLS` + RLS выкл на orders/payments · backlog [`PRACTICES` V2-TASK-119-RLS-HARDEN](milestones/veha_2/reference/PRACTICES.md) |
@@ -43,6 +42,7 @@
 
 > Новые resolved — ≤10 строк; при >30 или конце месяца — `/ctx-trim`.
 
+- **2026-12-24 — возврат банка 500 OpenRedirectError (RUBY-1X/1Y)** · fix `13e7cb34` · Fly v538 · `codeblack.coffee/payment/*` → 302 · Sentry resolved.
 - **2026-12-18 — промо-подпись при итоге ≤ промо** · `promoOfferVisible` (cart > amount) · GREEN bank-form task.
 - **2026-11-02 ctx-trim:** 🟢 убраны из 🔴 (storage hotfix v522, PSCE Neon, TASK_120 cookie v518, OTP flake, UserCards/SBP3001/#86–92 и др.) → archive through-2026-10.
 - **2026-10-06 — «Персонал» точки показывал УК-аккаунт** · Fix `38f20b60` · prod PASS.

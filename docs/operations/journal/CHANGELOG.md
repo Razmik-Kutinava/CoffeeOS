@@ -11,6 +11,13 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — Fly v538: TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y
+
+- Deploy [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · image `01MAM97CYC8M7E3DVNPP2D53F6` · HEAD `dd4de785` · миграций нет.
+- Local: зона 135/0 + JS 2/0; широкий suite без `test/integration/shop/` 1800/0 (2 skip). Полный shop — CI [51604531899](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51604531899) green (Windows hang).
+- Эконом: Sentry 24h 0 новых · Fly logs 5xx 0 · Neon skip · УК skip · MCP Point A PASS (каталог, checkout wizard, return 302, профиль гостя). [MCP](../milestones/veha_2/artifacts/mcp/fly_v538_2026-12-24/MCP_RESULT.md).
+- `codeblack.coffee/payment/success|fail` → 302; Sentry RUBY-1X/1Y resolved. Live OTP / ready push+SMS / живой банк — владелец.
+
 ## 2026-12-24 — /review: TASK_123 изоляция платёжных профилей
 
 - OTP нового телефона при занятой verified-сессии создаёт отдельный `mobile_customers`; карты и телефон прежнего аккаунта не перезаписываются.

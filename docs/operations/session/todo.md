@@ -2,10 +2,10 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | REVIEW |
+| **Статус** | DEPLOYED v538 · ждёт live-приёмку |
 | **ТЗ** | [`TASK-123-…`](../milestones/veha_2/requirements/customer_tasks/TASK-123-Изоляция-платёжных-профилей-телефонных-аккаунтов.md) |
 | **Google Doc** | https://docs.google.com/document/d/1J4qRwPbrre8WZXs4ViGGg8x_RvVn5BHDPX4obK7AlRM/edit |
-| **Не в этом шаге** | deploy TASK_122 / #39 / RUBY-1X |
+| **Deploy** | [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · [MCP](../milestones/veha_2/artifacts/mcp/fly_v538_2026-12-24/MCP_RESULT.md) |
 
 ## Факт SPEC (сверка кода + механизм)
 
