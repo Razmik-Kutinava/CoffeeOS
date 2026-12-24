@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | in_progress · RED |
+| **Статус** | GREEN · ждёт REVIEW |
 | **ТЗ** | [`Каскад уведомлений … SMS.md`](../milestones/veha_2/requirements/customer_tasks/Каскад%20уведомлений%20Заказ%20готов%20PWA%20WS%20Push%20WebPush%20Apple%20Wallet%20SMS.md) · Патч 2 |
 | **Google Doc** | https://docs.google.com/document/d/134SH9AGyliv3IxhXJiXz0jZxZo6HI27nJiOeN-zaNdU/edit |
 | **Не в этом шаге** | TASK_122 / `ReadyPushJob` |
@@ -44,5 +44,5 @@
 - [x] Intake Патч 2
 - [x] SPEC
 - [x] RED
-- [ ] GREEN
+- [x] GREEN
 - [ ] REVIEW
