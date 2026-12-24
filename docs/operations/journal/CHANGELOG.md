@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — docs: intake TASK_122 (ReadyPushJob после COMMIT)
+
+- Google Doc TASK_122 прочитан через MCP; текст 1:1 в `customer_tasks/TASK-122-…`. Код не менялся.
+- CBR #122. Расширяет TASK_92. #39 Патч 2 Review уже закрыт.
+
 ## 2026-12-24 — /review: #39 Патч 2 cascade job после COMMIT
 
 - `OrderReadyCascadeJob` ставится в очередь только после COMMIT внешней транзакции баристы (`enqueue_after_transaction_commit`). Presence/grace не возвращались. `ReadyPushJob` не трогали (TASK_122).

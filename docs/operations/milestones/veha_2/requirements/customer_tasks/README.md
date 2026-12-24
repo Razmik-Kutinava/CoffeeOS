@@ -87,6 +87,7 @@
 | **#84 Status sheet receipt restore** | Вернуть состав чека + CTA «Состав заказа» в шторку; reverse QA без receipt; без dismiss | **REVIEW** CI green 2026-09-13 · deploy апрув | [TASK-84-status-sheet-receipt-restore.md](TASK-84-status-sheet-receipt-restore.md) |
 | **TASK_84-RECEIPT-DISPLAY-EXT** | EXT #84: фактическое отображение текстового чека в ActiveOrdersAccordion + runtime DOM-тест | **REVIEW** 2026-09-21 · push/CI | [TASK-84-RECEIPT-DISPLAY-EXT-Восстановление-фактического-отображения-состава-чека-в-ActiveOrdersAccordion.md](TASK-84-RECEIPT-DISPLAY-EXT-Восстановление-фактического-отображения-состава-чека-в-ActiveOrdersAccordion.md) |
 | **#94 TASK_94 LK history repeat one-click** | Доп.задача: «Повторить» из истории ЛК → новый Order + существующий Quick Repeat one-click | **REVIEW** 2026-09-19 · push/CI | [TASK-94-Повтор-покупки-из-истории-ЛК-с-one-click-оплатой.md](TASK-94-Повтор-покупки-из-истории-ЛК-с-one-click-оплатой.md) |
+| **TASK_122** | EXT TASK_92: `ReadyPushJob` только после COMMIT внешней транзакции ready | **intake** 2026-12-24 | [TASK-122-…](TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) |
 
 **Порядок работ:** апрув ТЗ Hidden → **go** код · новое ТЗ UserCards (после `go`) · **B1.13 S4** · **B1.14-4** · **B2.2** · **B1.4**.
 

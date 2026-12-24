@@ -9,7 +9,8 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · local 66/0 · CI [51596325747](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51596325747) green на `b0696fb5` · [todo](todo.md) | 👤 deploy · TASK_122 после апрува |
+| **TASK_122 intake** (2026-12-24) · ReadyPushJob после COMMIT · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) | SPEC → SBR · deploy #39 после апрува |
+| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
 | **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · ушёл тем же push · CI green | 👤 deploy → Sentry resolve 1X/1Y |
 | **🚀 browser Sentry + payment-alert** (2026-12-20) · image `01MA9S86…` · эконом PASS · [todo](todo.md) | 👤 live / inbox |
 | **Sentry browser** · meta DSN Point A · [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) | опционально prod probe |
