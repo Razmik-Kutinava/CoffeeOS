@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — docs: intake TASK_123 (изоляция платёжных профилей)
+
+- Дословно сохранён Google Doc TASK_123: независимые `customer_id` / `CustomerKey` / списки карт; общая физическая карта не склеивает телефонные аккаунты.
+- Код не менялся. Дальше SPEC; Build общей карты — после сверки идентификаторов (Subtask 4.1–4.2).
+
 ## 2026-12-24 — /review: TASK_122 ReadyPushJob после COMMIT
 
 - `ReadyPushJob` ставится в очередь только после COMMIT внешней транзакции баристы (`enqueue_after_transaction_commit` локально на job). Notifier / broadcaster / `ApplicationJob` / SMS не трогали.
