@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — docs: intake #39 Патч 2 (cascade job после COMMIT)
+
+- Google Doc каскада прочитан через MCP; Патч 1 (17.09.2026) и Патч 2 (23.12.2026) дословно в ТЗ #39. Код не менялся.
+- CBR #39: статус intake Патч 2. TASK_122 — следующий шаг после апрува, в этот коммит не входил.
+
 ## 2026-12-23 — fix: Sentry RUBY-1X/1Y возврат из банка + шум runner
 
 - `PaymentReturnsController`: `redirect_to …, allow_other_host: true` (хост только из ENV `TBANK_RETURN_URL`), `order_id` через `CGI.escape` — убран 500 при запросе на другой домен (`codeblack.coffee` → `coffeeos.fly.dev`).
