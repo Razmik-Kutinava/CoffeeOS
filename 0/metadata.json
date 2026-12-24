@@ -1,0 +1,12 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "01MAM3BAQPRYXMHGTHW9DTW5R9",
+  "session_id": "f236d140-e6ad-43cc-805e-d7b5db871fd1",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-24T13:20:19.4481798Z",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "agent": "Cursor",
+  "model": "",
+  "compact_transcript_start": 0
+}
