@@ -6,9 +6,9 @@
 
 ## Шапка
 
-**last_audited_sha:** `97467574` (#39 Патч 2 cascade job после COMMIT + локальный fix RUBY-1X/1Y)  
+**last_audited_sha:** `2d472f4b` (TASK_122 ReadyPushJob после COMMIT)  
 **last_audit_date:** 2026-12-24  
-**last_verdict:** `CLEAN` (CI green [51596325747](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51596325747) · local зона PASS · Fly MCP skip: не задеплоено)
+**last_verdict:** `CLEAN` (CI pending · local зона PASS · Fly MCP skip: не задеплоено)
 
 ## Статусы
 
@@ -30,6 +30,7 @@
 
 | Дата | Scope | Вердикт | Гейты (CI · smoke · Fly MCP) |
 |------|-------|---------|------------------------------|
+| 2026-12-24 | `97467574..2d472f4b` — TASK_122: `ReadyPushJob.enqueue_after_transaction_commit` (локально, не ApplicationJob) · C1: кандидатов нет — job по-прежнему `with_order_tenant!`; find заказа без смены tenant-границы · C2: неприменимо — оплата не менялась · C3: кандидатов нет — авторизация не менялась · C4: кандидатов нет — job после COMMIT читает `ready`; rollback не оставляет job в очереди; retry backoff прежний · C5: кандидатов нет — миграций нет; claim/`ready_notified_at` прежние · CA-002/003 `fixed` не трогались · bugbot/security skip (батч+nudge; статусы — настаиваем перед deploy) · Backlog: fixture `assert_enqueued_with` внутри transactional tests не доказывает Solid Queue second pool (доказательство — integration + PG) | `CLEAN` | CI pending — push /review · smoke skip (Windows) — local Push зона 87/0 · Fly MCP skip: не задеплоено |
 | 2026-12-24 | `f41c5a81..97467574` — #39 Патч 2: `OrderReadyCascadeJob.enqueue_after_transaction_commit` (локально, не ApplicationJob) + ранее незапушенный fix `PaymentReturnsController` `allow_other_host` / escape `order_id` + `SentryNoiseFilter` SyntaxError/Encoding из runner · C1: кандидатов нет — job по-прежнему `with_order_tenant!`; find заказа без смены tenant-границы · C2: кандидатов нет — суммы/статусы оплаты не менялись; redirect хост только из ENV `TBANK_RETURN_URL`; fail без ownership не отменяет заказ (тесты) · C3: кандидатов нет — `allow_other_host` не берёт хост из params · C4: кандидатов нет — job после COMMIT читает `ready`; rollback не оставляет job в очереди; cross-host return больше не 500 · C5: кандидатов нет — миграций нет; SMS дедуп/лог прежние · CA-002/003 `fixed` не трогались · bugbot/security skip (батч+nudge; оплата — настаиваем перед deploy) · Backlog: `ReadyPushJob` тот же COMMIT-race — TASK_122 после апрува; fixture `assert_enqueued_with` внутри transactional tests не доказывает Solid Queue second pool (доказательство — integration + PG) | `CLEAN` | CI green [51596325747](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51596325747) + Semgrep/CodeQL на `b0696fb5` · smoke skip (Windows) — local cascade 66/0 + payment-return/sentry 20/0 · Fly MCP skip: не задеплоено |
 | 2026-12-20 | `2fc59786..f41c5a81` — browser Sentry + payment-alert Brevo + jwt/trix/crass CVE · C1–C5: нет · CA-002/003 `fixed` · bugbot/security skip | `CLEAN` | CI [50628932526](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50628932526) · smoke skip · Fly MCP PASS [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) |
 | 2026-12-18 | `007641e2..2fc59786` (+ unpushed intake/SPEC/RED/GREEN bank-form) — код: `promoOfferVisible` + PaymentMethodsSheet `showPromoOffer` (UI gate cart > promo); тесты RebillId/campaign/bank-form flow · C1–C5: кандидатов нет (UI-only + regression tests; сервер GrowthPromo/RebillId/Init не менялись) · CA-002/003 уже `fixed` · bugbot/security: skip (батч+nudge; оплата — настаиваем перед deploy) · Backlog: Subtask 6 live Point A; COMPONENT_MAP не трогали (внутренняя логика промо-текста) | `CLEAN` | CI pending — push /review · smoke skip (Windows) — local JS 29/0 + Rails 96/0 · Fly MCP skip: не задеплоено |

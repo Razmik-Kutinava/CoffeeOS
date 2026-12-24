@@ -5,15 +5,15 @@
 **Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** TASK_122 RED/GREEN (ReadyPushJob после COMMIT) · 👤 deploy #39 Патч 2 + RUBY-1X/1Y  
-**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=2  
+**Следующий шаг:** 👤 deploy TASK_122 + #39 Патч 2 + RUBY-1X/1Y (апрув)  
+**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=3  
 **⚠️ Субагенты:** пора · оплата/статусы — настаиваем прогнать bugbot+security перед деплоем (не блокер)  
-**crit-audit:** `CLEAN` · `97467574` · CA-002/003 `fixed`  
+**crit-audit:** `CLEAN` · `2d472f4b` · CA-002/003 `fixed`  
 **Правила (сокр.):** bugbot/security — батч+nudge · `/regress` не дефолт · `explore` не «на всякий» · после deploy — эконом-пачка (`dev-gates`)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_122 SPEC** (2026-12-24) · локальный флаг на `ReadyPushJob` · [todo](todo.md) | RED → GREEN |
+| **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · Entire `01MAM3BAQPRYXMHGTHW9DTW5R9` · [todo](todo.md) | 👤 deploy |
 | **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
 | **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · push вместе с Патчем 2 · CI green | 👤 deploy → Sentry resolve 1X/1Y |
 | **🚀 browser Sentry + payment-alert Brevo** (2026-12-20) · image `01MA9S86…` · deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) | 👤 live / inbox |

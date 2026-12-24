@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | GREEN |
+| **Статус** | REVIEW |
 | **ТЗ** | [`TASK-122-…COMMIT.md`](../milestones/veha_2/requirements/customer_tasks/TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) |
 | **Google Doc** | https://docs.google.com/document/d/1-4PSZ1oYgbg8M0AZy6jQe9eZiEOlDc_kbbVAiGKqBzs/edit |
 | **Не в этом шаге** | SMS #39 / deploy |
@@ -23,9 +23,9 @@
 - `app/jobs/shop/ready_push_job.rb` — локальный флаг COMMIT
 - `test/jobs/shop/ready_push_job_test.rb` — флаг / ApplicationJob не глобальный
 - `test/integration/barista_order_ready_push_after_commit_test.rb` — COMMIT / nested / rollback / Solid Queue / `update_status`
-- `test/jobs/shop/order_ready_cascade_job_test.rb` — сосед: сейчас ждёт флаг ReadyPushJob = false; на GREEN поправить
+- `test/jobs/shop/order_ready_cascade_job_test.rb` — сосед: флаг ReadyPushJob = true (TASK_122)
 - `app/services/shop/order_status_push_notifier.rb` — не менять
-- `docs/operations/session/COMPONENT_MAP.md` — после Review (записи ReadyPushJob сейчас нет — добавить строку)
+- `docs/operations/session/COMPONENT_MAP.md` — строка `ReadyPushJob` добавлена после Review
 
 ## Не ломать
 
@@ -45,4 +45,4 @@
 - [x] SPEC
 - [x] RED
 - [x] GREEN
-- [ ] REVIEW
+- [x] REVIEW
