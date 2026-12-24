@@ -32,10 +32,12 @@ gem "solid_queue"
 gem "solid_cable"
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", require: false
+# CVE floor: GHSA-g89x-j74c-fw84 — need ≥1.27.1
+gem "bootsnap", ">= 1.27.1", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
-gem "kamal", require: false
+# CVE floor: GHSA-4php-9m4f-pxp7 — need ≥2.13.0
+gem "kamal", ">= 2.13.0", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
@@ -86,7 +88,8 @@ group :development do
   gem "bullet"
 
   # Показывает кол-во запросов и время на каждой странице (toolbar)
-  gem "rack-mini-profiler", require: false
+  # CVE floor: GHSA-vpwq-mhp7-6mvh — need ≥5.0.2
+  gem "rack-mini-profiler", "~> 5.0", ">= 5.0.2", require: false
 end
 
 group :test do
@@ -101,3 +104,7 @@ gem "jwt", "~> 3.3", ">= 3.3.1"
 gem "action_text-trix", ">= 2.1.20"
 # CVE floor: crass CSS sanitizer bypass — need ≥1.0.10
 gem "crass", ">= 1.0.10"
+# CVE floor: rdoc GHSA-f2h7 / GHSA-r7hm — need ≥8.2.0 (transitive via irb)
+gem "rdoc", ">= 8.2.0"
+# CVE floor: rubyzip GHSA-52ff / GHSA-8r6w / GHSA-fmhr — need ≥3.9.0 (transitive via selenium-webdriver)
+gem "rubyzip", ">= 3.9.0"
