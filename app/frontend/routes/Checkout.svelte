@@ -430,6 +430,9 @@
     phoneDisplay = display
     phoneVerified = false
     offerSaveToProfile = true
+    savedCards = []
+    sbpAccounts = []
+    selectedCardId = null
   }
 
   async function onWizardVerified({ refreshToken } = {}) {
@@ -440,6 +443,9 @@
     savedProfile = true
     editContact = false
     err = null
+    savedCards = []
+    sbpAccounts = []
+    selectedCardId = null
     // #89: после Callcheck/SMS — сразу экран оплаты (флоу заказчика)
     await tick()
     await openPaymentSheet()

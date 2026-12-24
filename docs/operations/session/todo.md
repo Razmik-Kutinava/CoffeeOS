@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | SPEC |
+| **Статус** | GREEN |
 | **ТЗ** | [`TASK-123-…`](../milestones/veha_2/requirements/customer_tasks/TASK-123-Изоляция-платёжных-профилей-телефонных-аккаунтов.md) |
 | **Google Doc** | https://docs.google.com/document/d/1J4qRwPbrre8WZXs4ViGGg8x_RvVn5BHDPX4obK7AlRM/edit |
 | **Не в этом шаге** | deploy TASK_122 / #39 / RUBY-1X |
@@ -43,6 +43,6 @@
 ## SBR
 
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED
+- [x] GREEN
 - [ ] REVIEW

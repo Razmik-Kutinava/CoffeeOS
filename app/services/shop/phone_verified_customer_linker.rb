@@ -29,8 +29,13 @@ module Shop
           deactivate_empty_guest!(session_customer)
           action = "switch"
           phone_customer
+        elsif phone_customer
+          phone_customer
+        elsif occupied_verified_phone?(session_customer)
+          # TASK_123: новый телефон не перезаписывает уже подтверждённый аккаунт сессии.
+          MobileCustomer.new
         else
-          phone_customer || session_customer || MobileCustomer.new
+          session_customer || MobileCustomer.new
         end
 
       action = "create" if customer.new_record?
@@ -65,6 +70,14 @@ module Shop
     end
 
     private
+
+    def occupied_verified_phone?(customer)
+      return false if customer.blank?
+      return false if customer.phone.blank?
+      return false unless customer.phone_verified? || customer.verified?
+
+      customer.phone != @phone
+    end
 
     def has_active_payment_methods?(customer)
       MobilePaymentMethod.where(customer_id: customer.id, is_active: true).exists?
