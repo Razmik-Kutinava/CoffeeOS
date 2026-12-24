@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — docs: SPEC TASK_122 (ReadyPushJob после COMMIT)
+
+- Сверен код: job ставится из `OrderStatusPushNotifier` внутри транзакции баристы; guard `ready?` может тихо выйти, если воркер прочитал `preparing`.
+- TASK_92 не требовал COMMIT явно → классификация доп. задачи сохранена. Механизм: тот же локальный флаг, что у cascade job. Код продукта ещё не менялся.
+
 ## 2026-12-24 — docs: intake TASK_122 (ReadyPushJob после COMMIT)
 
 - Google Doc TASK_122 прочитан через MCP; текст 1:1 в `customer_tasks/TASK-122-…`. Код не менялся.

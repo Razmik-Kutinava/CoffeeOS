@@ -1,49 +1,48 @@
-﻿# todo — #39 Патч 2: OrderReadyCascadeJob после COMMIT
+﻿# todo — TASK_122: ReadyPushJob после COMMIT
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | REVIEW · CI green · ждёт апрув deploy |
-| **ТЗ** | [`Каскад уведомлений … SMS.md`](../milestones/veha_2/requirements/customer_tasks/Каскад%20уведомлений%20Заказ%20готов%20PWA%20WS%20Push%20WebPush%20Apple%20Wallet%20SMS.md) · Патч 2 |
-| **Google Doc** | https://docs.google.com/document/d/134SH9AGyliv3IxhXJiXz0jZxZo6HI27nJiOeN-zaNdU/edit |
-| **Не в этом шаге** | TASK_122 / `ReadyPushJob` |
+| **Статус** | SPEC |
+| **ТЗ** | [`TASK-122-…COMMIT.md`](../milestones/veha_2/requirements/customer_tasks/TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) |
+| **Google Doc** | https://docs.google.com/document/d/1-4PSZ1oYgbg8M0AZy6jQe9eZiEOlDc_kbbVAiGKqBzs/edit |
+| **Не в этом шаге** | SMS #39 / deploy |
 
 ## Факт SPEC (сверка кода + механизм)
 
-- `PATCH /barista/orders/:id/update_status` идёт внутри `WithTenantPgContext` (`around_action` транзакция).
-- `OrderStatusUpdateService` коммитит вложенную транзакцию статуса, затем `GuestOrderBroadcaster` ставит `OrderReadyCascadeJob.perform_later` **до** COMMIT внешней транзакции запроса.
-- Job: `return unless order&.ready?` (`order_ready_cascade_job.rb:10–11`). Presence/grace нет — не возвращать.
-- Прод: Solid Queue `connects_to :queue` — отдельное соединение. Immediate enqueue виден другому соединению **до** COMMIT primary.
-- ActiveJob 8.1.4.1: у job по умолчанию `enqueue_after_transaction_commit = false`. Флаг `true` на одной job: test adapter и Solid Queue (same pool и second pool) — job нет до COMMIT внешней транзакции; rollback — нет в очереди; вложенный COMMIT сервиса недостаточен.
-- Способ: локальный флаг на `Shop::OrderReadyCascadeJob`. `ApplicationJob` / `WithTenantPgContext` / broadcaster не трогать.
-- Test adapter один не доказательство прода — нужен Solid Queue + второе соединение.
-- Старые `assert_enqueued_with` при transactional tests не увидят deferred job до конца теста — на GREEN поправить проверки постановки.
+- Subtask 1: в TASK_92 нет требования «ставить `ReadyPushJob` после COMMIT». Классификация остаётся **доп. задачей** EXT TASK_92.
+- `#39` Патч 2 Review закрыт (CI green). Можно строить.
+- Путь: `PATCH /barista/orders/:id/update_status` внутри `WithTenantPgContext`. `GuestOrderBroadcaster` → `OrderStatusPushNotifier` → `ReadyPushJob.perform_later` (`order_status_push_notifier.rb:49`) **до** COMMIT внешней транзакции.
+- Guard: `return unless order&.ready? && order.source == "mobile"` (`ready_push_job.rb:19`). Если воркер читает `preparing` — тихий выход, пуш теряется.
+- Прод: Solid Queue `connects_to :queue`. Immediate enqueue виден другому соединению до COMMIT primary.
+- Способ как #39 Патч 2: локальный `enqueue_after_transaction_commit = true` на `Shop::ReadyPushJob`. `ApplicationJob` / `OrderStatusPushNotifier` / broadcaster / `WithTenantPgContext` не трогать.
+- Retry `perform_later` из самой job идёт уже вне транзакции запроса — backoff TASK_92 Патч 1 не ломать.
+- Test adapter + transactional tests не доказательство прода — нужен Solid Queue + второе соединение, `use_transactional_tests = false`.
 
 ## Файлы (ожидаемо)
 
-- `app/jobs/shop/order_ready_cascade_job.rb` — локальный `enqueue_after_transaction_commit = true`
-- `test/jobs/shop/order_ready_cascade_job_test.rb` — COMMIT / rollback / флаг / регрессия SMS
-- `test/services/shop/guest_order_broadcaster_test.rb` — постановка после COMMIT, `at: nil`, без presence
-- `test/integration/barista_order_ready_cascade_after_commit_test.rb` — полный путь `update_status`, transactional tests off
-- `app/services/shop/guest_order_broadcaster.rb` — не менять, если флаг на job достаточен
-- `docs/operations/session/COMPONENT_MAP.md` — только после Review
+- `app/jobs/shop/ready_push_job.rb` — локальный флаг COMMIT
+- `test/jobs/shop/ready_push_job_test.rb` — флаг / ApplicationJob не глобальный
+- `test/integration/barista_order_ready_push_after_commit_test.rb` — COMMIT / nested / rollback / Solid Queue / `update_status`
+- `test/jobs/shop/order_ready_cascade_job_test.rb` — сосед: сейчас ждёт флаг ReadyPushJob = false; на GREEN поправить
+- `app/services/shop/order_status_push_notifier.rb` — не менять
+- `docs/operations/session/COMPONENT_MAP.md` — после Review (записи ReadyPushJob сейчас нет — добавить строку)
 
 ## Не ломать
 
-- SMS сразу на ready, даже если гость онлайн; без grace и без Presence
-- Текст SMS / дедуп / пустой телефон / `OrderReadyPaidNotifier`
-- Push `ReadyPushJob`, Wallet, Cable, UI статусов
+- Push условия, claim/`ready_notified_at`, retry backoff, FCM payload, Wallet fallback
+- SMS `OrderReadyCascadeJob` и Патч 2 #39
 - `WithTenantPgContext`, `ApplicationJob`, глобальный ActiveJob
+- Cable, регистрация токена, клиентская подписка
 
 ## Проверка
 
-- `ruby bin/rails test test/jobs/shop/order_ready_cascade_job_test.rb test/services/shop/guest_order_broadcaster_test.rb test/integration/barista_order_ready_cascade_after_commit_test.rb`
-- `ruby bin/rails test test/controllers/barista/orders_controller_test.rb test/jobs/shop/ready_push_job_test.rb`
+- `ruby bin/rails test test/jobs/shop/ready_push_job_test.rb test/services/shop/order_status_push_notifier_test.rb test/integration/barista_order_ready_push_after_commit_test.rb`
+- `ruby bin/rails test test/jobs/shop/order_ready_cascade_job_test.rb test/services/shop/guest_order_broadcaster_test.rb test/controllers/barista/orders_controller_test.rb`
 
 ## SBR
 
-- [x] Intake Патч 2
+- [x] Intake TASK_122
 - [x] SPEC
-- [x] RED
-- [x] GREEN
-- [x] REVIEW local + crit-audit + COMPONENT_MAP
-- [x] push/CI
+- [ ] RED
+- [ ] GREEN
+- [ ] REVIEW
