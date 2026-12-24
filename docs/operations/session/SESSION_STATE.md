@@ -4,13 +4,13 @@
 
 **Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
-**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=1  
-**⚠️ Субагенты:** оплата (возврат из банка) перед deploy — настаиваем прогнать bugbot+security перед деплоем (не блокер)
+**Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=2  
+**⚠️ Субагенты:** пора (2 задачи с батча) · оплата + статусы перед deploy — настаиваем прогнать bugbot+security перед деплоем (не блокер)
 
 | Сейчас | Дальше |
 |--------|--------|
-| **#39 Патч 2 SPEC** (2026-12-24) · флаг `enqueue_after_transaction_commit` на cascade job · Solid Queue second-pool probe OK · [todo](todo.md) | RED → GREEN · TASK_122 после апрува |
-| **fix Sentry RUBY-1X/1Y** (2026-12-23) · возврат из банка 500 на чужом хосте + шум runner · GREEN `13e7cb34` · 210 PASS · без push | 👤 апрув push+deploy |
+| **#39 Патч 2 REVIEW** (2026-12-24) · `OrderReadyCascadeJob` ждёт COMMIT · local 66/0 · crit-audit CLEAN · [todo](todo.md) | push/CI · 👤 deploy · TASK_122 после апрува |
+| **fix Sentry RUBY-1X/1Y** (2026-12-23) · возврат из банка 500 на чужом хосте + шум runner · GREEN `13e7cb34` · уйдёт в тот же push `/review` | 👤 deploy после CI |
 | **🚀 browser Sentry + payment-alert** (2026-12-20) · image `01MA9S86…` · эконом PASS · [todo](todo.md) | 👤 live / inbox |
 | **Sentry browser** · meta DSN Point A · [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) | опционально prod probe |
 | **payment-alert Brevo** · на проде | 👤 «пришло» |

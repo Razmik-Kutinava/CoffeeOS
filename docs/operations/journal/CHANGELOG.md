@@ -11,6 +11,12 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — /review: #39 Патч 2 cascade job после COMMIT
+
+- `OrderReadyCascadeJob` ставится в очередь только после COMMIT внешней транзакции баристы (`enqueue_after_transaction_commit`). Presence/grace не возвращались. `ReadyPushJob` не трогали (TASK_122).
+- Local: cascade зона 66/0 · payment-return + sentry filter 20/0 · crit-audit CLEAN · COMPONENT_MAP + `pwa-realtime`.
+- RED `15cb5af1` → GREEN `97467574`. Push/CI на этом шаге. Deploy — апрув. Тот же push несёт локальный fix RUBY-1X/1Y.
+
 ## 2026-12-24 — docs: SPEC #39 Патч 2 (cascade job после COMMIT)
 
 - Сверен код: job ставится внутри транзакции баристы; на проде Solid Queue на отдельном соединении может увидеть job до COMMIT.

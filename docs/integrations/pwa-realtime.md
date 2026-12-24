@@ -23,7 +23,7 @@ Barista update_status
        1. GuestOrderChannel.broadcast_to (ActionCable)
        2. OrderStatusPushNotifier (FCM)
        3. AppleWallet::PassUpdater (если pass exists)
-       4. OrderReadyCascadeJob.perform_later (если status == ready)
+       4. OrderReadyCascadeJob.perform_later (если status == ready; job видна воркеру после COMMIT внешней транзакции)
 ```
 
 **Cable payload:** `type`, `order_id`, `status`, `can_cancel`, `payment_settled`, `old_status`, `order_number` (+ cancel meta).
@@ -71,7 +71,7 @@ ENV: Firebase/VAPID — см. `Shop::FirebaseConfig`.
 
 ```
 ready status (mobile)
-  → OrderReadyCascadeJob.perform_later (сразу, без паузы)
+  → OrderReadyCascadeJob.perform_later (без grace; очередь видит job после COMMIT внешней транзакции баристы)
        → OrderReadyPaidNotifier → SMS.ru ≤70
             msg: CODE:BLACK. Готов! {host}/o/{hash}
        повтор со status=sent не слать; нет телефона — не слать
