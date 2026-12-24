@@ -274,4 +274,4 @@ DoD
 
 - 2026-12-24: текст прочитан через Google Docs MCP (`1-4PSZ1o…`). Комментариев нет. Текст заказчика не менялся. Имя файла — канон репо `TASK-122-…`; в SBR заказчика указано `TASK-READY-PUSH-AFTER-COMMIT.md`.
 - Патч SMS #39 Review закрыт 2026-12-24 (CI green, ждёт deploy). Intake TASK_122 — следующий шаг по просьбе владельца.
-- 2026-12-24 REVIEW: локальный флаг на `ReadyPushJob`; notifier не менялся. RED `8abcea27` → GREEN `2d472f4b`. COMPONENT_MAP: строка `ReadyPushJob` добавлена. Deploy — апрув.
+- 2026-12-24 REVIEW: локальный флаг на `ReadyPushJob`; notifier не менялся. RED `8abcea27` → GREEN `2d472f4b`. COMPONENT_MAP: строка `ReadyPushJob` добавлена. CI green. Deploy — апрув.

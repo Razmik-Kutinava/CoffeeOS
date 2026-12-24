@@ -15,7 +15,7 @@
 
 - `ReadyPushJob` ставится в очередь только после COMMIT внешней транзакции баристы (`enqueue_after_transaction_commit` локально на job). Notifier / broadcaster / `ApplicationJob` / SMS не трогали.
 - Local: Push зона 87/0 · crit-audit CLEAN · COMPONENT_MAP строка `ReadyPushJob`.
-- RED `8abcea27` → GREEN `2d472f4b`. Entire `01MAM3BAQPRYXMHGTHW9DTW5R9`. Deploy — апрув. Тот же `develop` несёт #39 Патч 2 и fix RUBY-1X/1Y.
+- RED `8abcea27` → GREEN `2d472f4b`. Entire `01MAM3BAQPRYXMHGTHW9DTW5R9`. CI green [51600007131](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51600007131) + Semgrep/CodeQL. Deploy — апрув. Тот же `develop` несёт #39 Патч 2 и fix RUBY-1X/1Y.
 
 ## 2026-12-24 — docs: SPEC TASK_122 (ReadyPushJob после COMMIT)
 
