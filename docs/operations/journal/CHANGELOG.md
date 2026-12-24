@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-24 — docs: SPEC #39 Патч 2 (cascade job после COMMIT)
+
+- Сверен код: job ставится внутри транзакции баристы; на проде Solid Queue на отдельном соединении может увидеть job до COMMIT.
+- Механизм: локальный `enqueue_after_transaction_commit` на `OrderReadyCascadeJob` (ActiveJob 8.1.4.1 + Solid Queue second pool). Код продукта ещё не менялся.
+
 ## 2026-12-24 — docs: intake #39 Патч 2 (cascade job после COMMIT)
 
 - Google Doc каскада прочитан через MCP; Патч 1 (17.09.2026) и Патч 2 (23.12.2026) дословно в ТЗ #39. Код не менялся.
