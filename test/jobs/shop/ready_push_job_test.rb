@@ -37,6 +37,15 @@ class Shop::ReadyPushJobTest < ActiveSupport::TestCase
     ENV.delete("WALLET_FORCE_GEN_ERROR")
   end
 
+  test "TASK_122 ReadyPushJob defers enqueue until transaction commit" do
+    assert Shop::ReadyPushJob.enqueue_after_transaction_commit,
+           "ReadyPushJob must wait for COMMIT of the outer barista transaction"
+    assert_not ApplicationJob.enqueue_after_transaction_commit,
+               "ApplicationJob must stay globally immediate"
+    assert Shop::OrderReadyCascadeJob.enqueue_after_transaction_commit,
+           "SMS cascade job keeps the #39 Patch 2 COMMIT flag"
+  end
+
   test "#35 B3 job delivers FCM and upserts wallet pass when simulated" do
     assert_difference -> { PushNotification.count } => 1,
                       -> { OrderWalletPass.count } => 1 do
