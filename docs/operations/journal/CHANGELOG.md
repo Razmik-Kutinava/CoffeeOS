@@ -15,7 +15,11 @@
 
 - `OrderReadyCascadeJob` ставится в очередь только после COMMIT внешней транзакции баристы (`enqueue_after_transaction_commit`). Presence/grace не возвращались. `ReadyPushJob` не трогали (TASK_122).
 - Local: cascade зона 66/0 · payment-return + sentry filter 20/0 · crit-audit CLEAN · COMPONENT_MAP + `pwa-realtime`.
-- RED `15cb5af1` → GREEN `97467574`. Push/CI на этом шаге. Deploy — апрув. Тот же push несёт локальный fix RUBY-1X/1Y.
+- RED `15cb5af1` → GREEN `97467574`. CI сначала красный на `scan_ruby` (новые GHSA в advisory-db, lock не менялся) → gem bump `b0696fb5`. CI green [51596325747](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51596325747) + Semgrep/CodeQL. Deploy — апрув. Тот же push несёт fix RUBY-1X/1Y.
+
+## 2026-12-24 — fix: gem bump для bundler-audit CI
+
+- `bootsnap` ≥1.27.1 · `kamal` ≥2.13.0 · `rack-mini-profiler` ~>5.0 ≥5.0.2 · `rdoc` ≥8.2.0 · `rubyzip` ≥3.9.0. Local `bundler-audit`: No vulnerabilities found.
 
 ## 2026-12-24 — docs: SPEC #39 Патч 2 (cascade job после COMMIT)
 

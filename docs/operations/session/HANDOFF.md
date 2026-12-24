@@ -5,7 +5,7 @@
 **Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** #39 Патч 2 `/review` push/CI · 👤 deploy · TASK_122 после апрува · fix RUBY-1X/1Y едет тем же push  
+**Следующий шаг:** 👤 deploy #39 Патч 2 + RUBY-1X/1Y · TASK_122 после апрува  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=2  
 **⚠️ Субагенты:** пора · оплата/статусы — настаиваем прогнать bugbot+security перед деплоем (не блокер)  
 **crit-audit:** `CLEAN` · `97467574` · CA-002/003 `fixed`  
@@ -13,8 +13,8 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · RED `15cb5af1` → GREEN `97467574` · local 66/0 · crit-audit CLEAN · COMPONENT_MAP · [todo](todo.md) | push/CI · 👤 deploy · TASK_122 после апрува |
-| **fix Sentry RUBY-1X/1Y** (2026-12-23) · `PaymentReturnsController` `allow_other_host` (хост из ENV) + escape `order_id` · `SentryNoiseFilter` SyntaxError/Encoding из runner · RED `0be914e9` → GREEN `13e7cb34` · 210 PASS | тот же push `/review` · 👤 deploy → Sentry resolve 1X/1Y |
+| **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · RED `15cb5af1` → GREEN `97467574` · local 66/0 · Entire `01MAM3BAQPRYXMHGTHW9DTW5R9` · CI [green](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51596325747) на `b0696fb5` · [todo](todo.md) | 👤 deploy · TASK_122 после апрува |
+| **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · push вместе с Патчем 2 · CI green | 👤 deploy → Sentry resolve 1X/1Y |
 | **🚀 browser Sentry + payment-alert Brevo** (2026-12-20) · image `01MA9S86…` · deploy [50629493605](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/50629493605) · эконом PASS · [MCP](../milestones/veha_2/artifacts/shop_browser_sentry/mcp/fly_2026-12-20/MCP_RESULT.md) | 👤 live / inbox |
 | **Sentry browser** · probe [RUBY-26](https://llc-manageengine.sentry.io/issues/RUBY-26) · meta DSN на Point A | опционально prod probe |
 | **payment-alert Brevo** · на проде | 👤 «пришло» |
