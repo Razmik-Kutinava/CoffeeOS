@@ -8,6 +8,9 @@ module Shop
   # повтор сам, не retry_on: нужно передать исходное время claim (срок SMS-ссылки).
   class ReadyPushJob < ApplicationJob
     queue_as :default
+    # TASK_122: не отдавать job воркеру, пока внешняя транзакция баристы не COMMIT.
+    # Иначе Solid Queue (отдельное соединение) может прочитать preparing и тихо выйти.
+    self.enqueue_after_transaction_commit = true
 
     READY_BODY = "Ваш заказ готов, заберите на кассе!"
     TITLE = "Заказ готов"

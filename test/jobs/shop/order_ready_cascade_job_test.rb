@@ -48,8 +48,8 @@ class Shop::OrderReadyCascadeJobTest < ActiveSupport::TestCase
            "OrderReadyCascadeJob must wait for COMMIT of the outer barista transaction"
     assert_not ApplicationJob.enqueue_after_transaction_commit,
                "ApplicationJob must stay globally immediate"
-    assert_not Shop::ReadyPushJob.enqueue_after_transaction_commit,
-               "ReadyPushJob is TASK_122, not this patch"
+    assert Shop::ReadyPushJob.enqueue_after_transaction_commit,
+           "ReadyPushJob waits for COMMIT (TASK_122)"
   end
 
   test "#39 v2 ReadyPushJob still enqueues on first ready alongside cascade path" do

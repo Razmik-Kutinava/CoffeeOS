@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | SPEC |
+| **Статус** | GREEN |
 | **ТЗ** | [`TASK-122-…COMMIT.md`](../milestones/veha_2/requirements/customer_tasks/TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) |
 | **Google Doc** | https://docs.google.com/document/d/1-4PSZ1oYgbg8M0AZy6jQe9eZiEOlDc_kbbVAiGKqBzs/edit |
 | **Не в этом шаге** | SMS #39 / deploy |
@@ -43,6 +43,6 @@
 
 - [x] Intake TASK_122
 - [x] SPEC
-- [ ] RED
-- [ ] GREEN
+- [x] RED
+- [x] GREEN
 - [ ] REVIEW
