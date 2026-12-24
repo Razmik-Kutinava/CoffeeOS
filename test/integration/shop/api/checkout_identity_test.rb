@@ -276,4 +276,110 @@ class Shop::Api::CheckoutIdentityTest < ActionDispatch::IntegrationTest
     ENV["SHOP_SIMULATE_PAYMENT"] = "1"
     FakeTbankIdentity.enabled = false
   end
+
+  test "TASK_123 GET user/cards after switching to new phone hides previous account cards" do
+    phone_a = unique_phone
+    phone_b = unique_phone
+
+    open_session do |sess|
+      verify_shop_phone!(sess, phone: phone_a)
+      customer_a = MobileCustomer.find_by!(phone: phone_a)
+      3.times do |i|
+        MobilePaymentMethod.create!(
+          customer_id: customer_a.id,
+          payment_type: "card",
+          card_token: "rebill-http-a-#{i}-#{SecureRandom.hex(3)}",
+          card_masked: "*300#{i}",
+          card_brand: "MIR",
+          is_active: true,
+          is_default: i.zero?
+        )
+      end
+
+      sess.get "/shop/api/user/cards", headers: shop_tenant_headers(@tenant.id), as: :json
+      assert_equal 200, sess.response.status
+      assert_equal 3, sess.response.parsed_body["cards"].size
+
+      verify_shop_phone!(sess, phone: phone_b)
+      customer_b = MobileCustomer.find_by!(phone: phone_b)
+      refute_equal customer_a.id, customer_b.id
+      assert_equal customer_b.id, Shop::CustomerSession.customer_id(sess.session, @tenant.id)
+
+      sess.get "/shop/api/user/cards", headers: shop_tenant_headers(@tenant.id), as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      assert_equal [], sess.response.parsed_body["cards"]
+      assert_equal 3, MobilePaymentMethod.where(customer_id: customer_a.id, is_active: true).count
+    end
+  end
+
+  test "TASK_123 GET user/cards email of A does not leak A cards into session B" do
+    phone_a = unique_phone
+    phone_b = unique_phone
+    email_a = "cards-a-#{SecureRandom.hex(3)}@example.com"
+
+    open_session do |sess|
+      verify_shop_phone!(sess, phone: phone_a)
+      customer_a = MobileCustomer.find_by!(phone: phone_a)
+      customer_a.update!(email: email_a)
+      MobilePaymentMethod.create!(
+        customer_id: customer_a.id, payment_type: "card",
+        card_token: "rebill-email-a-#{SecureRandom.hex(3)}",
+        card_masked: "*4444", card_brand: "MIR", is_active: true, is_default: true
+      )
+    end
+
+    open_session do |sess|
+      verify_shop_phone!(sess, phone: phone_b)
+      customer_b = MobileCustomer.find_by!(phone: phone_b)
+      MobilePaymentMethod.create!(
+        customer_id: customer_b.id, payment_type: "card",
+        card_token: "rebill-email-b-#{SecureRandom.hex(3)}",
+        card_masked: "*5555", card_brand: "MIR", is_active: true, is_default: true
+      )
+
+      sess.get "/shop/api/user/cards",
+        headers: shop_tenant_headers(@tenant.id),
+        params: { email: email_a },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      masks = sess.response.parsed_body["cards"].map { |c| c["pan"] || c["card_masked"] || c["masked"] }
+      refute_includes masks.join, "4444"
+      assert_equal 1, sess.response.parsed_body["cards"].size
+    end
+  end
+
+  test "TASK_123 silent refresh after switch restores account B not A cards" do
+    phone_a = unique_phone
+    phone_b = unique_phone
+    token_b = nil
+    customer_b_id = nil
+
+    open_session do |sess|
+      verify_shop_phone!(sess, phone: phone_a)
+      customer_a = MobileCustomer.find_by!(phone: phone_a)
+      MobilePaymentMethod.create!(
+        customer_id: customer_a.id, payment_type: "card",
+        card_token: "rebill-ref-a-#{SecureRandom.hex(3)}",
+        card_masked: "*6666", card_brand: "MIR", is_active: true, is_default: true
+      )
+      verify_shop_phone!(sess, phone: phone_b)
+      token_b = sess.response.parsed_body["refresh_token"]
+      customer_b_id = MobileCustomer.find_by!(phone: phone_b).id
+      refute_equal customer_a.id, customer_b_id
+    end
+
+    open_session do |sess|
+      sess.post "/shop/api/session/refresh",
+        headers: shop_tenant_headers(@tenant.id),
+        params: { refresh_token: token_b },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      assert_equal customer_b_id, sess.response.parsed_body.dig("profile", "id")
+      assert_equal customer_b_id, Shop::CustomerSession.customer_id(sess.session, @tenant.id)
+
+      sess.get "/shop/api/user/cards", headers: shop_tenant_headers(@tenant.id), as: :json
+      assert_equal 200, sess.response.status
+      assert_equal [], sess.response.parsed_body["cards"]
+    end
+  end
 end

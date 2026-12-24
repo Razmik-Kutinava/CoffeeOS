@@ -228,6 +228,38 @@ class Shop::Api::OwnershipIdorTest < ActionDispatch::IntegrationTest
     assert_equal [], response.parsed_body["cards"]
   end
 
+  test "TASK_123 session B with email A still returns only B cards" do
+    MobilePaymentMethod.create!(
+      customer_id: @customer_a.id,
+      payment_type: "card",
+      card_masked: "220220******1111",
+      card_expires_at: "09/27",
+      card_token: "rebill-idor-a-#{SecureRandom.hex(4)}",
+      is_active: true,
+      is_default: true
+    )
+    card_b = MobilePaymentMethod.create!(
+      customer_id: @customer_b.id,
+      payment_type: "card",
+      card_masked: "220220******2222",
+      card_expires_at: "09/27",
+      card_token: "rebill-idor-b-#{SecureRandom.hex(4)}",
+      is_active: true,
+      is_default: true
+    )
+
+    open_session do |sess|
+      verify_shop_email!(tenant_id: @tenant.id, email: @email_b, session: sess)
+      sess.get "/shop/api/user/cards",
+        headers: headers,
+        params: { email: @email_a },
+        as: :json
+      assert_equal 200, sess.response.status, sess.response.body
+      ids = sess.response.parsed_body["cards"].map { |c| c["id"] }
+      assert_equal [ card_b.id ], ids
+    end
+  end
+
   test "DELETE session does not deactivate another customers refresh_token" do
     refresh_token_a = nil
     open_session do |sess_a|
