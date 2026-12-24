@@ -1,48 +1,48 @@
-﻿# todo — TASK_122: ReadyPushJob после COMMIT
+﻿# todo — TASK_123: изоляция платёжных профилей телефонных аккаунтов
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | REVIEW |
-| **ТЗ** | [`TASK-122-…COMMIT.md`](../milestones/veha_2/requirements/customer_tasks/TASK-122-Отложенная-постановка-ReadyPushJob-после-COMMIT.md) |
-| **Google Doc** | https://docs.google.com/document/d/1-4PSZ1oYgbg8M0AZy6jQe9eZiEOlDc_kbbVAiGKqBzs/edit |
-| **Не в этом шаге** | SMS #39 / deploy |
+| **Статус** | SPEC |
+| **ТЗ** | [`TASK-123-…`](../milestones/veha_2/requirements/customer_tasks/TASK-123-Изоляция-платёжных-профилей-телефонных-аккаунтов.md) |
+| **Google Doc** | https://docs.google.com/document/d/1J4qRwPbrre8WZXs4ViGGg8x_RvVn5BHDPX4obK7AlRM/edit |
+| **Не в этом шаге** | deploy TASK_122 / #39 / RUBY-1X |
 
 ## Факт SPEC (сверка кода + механизм)
 
-- Subtask 1: в TASK_92 нет требования «ставить `ReadyPushJob` после COMMIT». Классификация остаётся **доп. задачей** EXT TASK_92.
-- `#39` Патч 2 Review закрыт (CI green). Можно строить.
-- Путь: `PATCH /barista/orders/:id/update_status` внутри `WithTenantPgContext`. `GuestOrderBroadcaster` → `OrderStatusPushNotifier` → `ReadyPushJob.perform_later` (`order_status_push_notifier.rb:49`) **до** COMMIT внешней транзакции.
-- Guard: `return unless order&.ready? && order.source == "mobile"` (`ready_push_job.rb:19`). Если воркер читает `preparing` — тихий выход, пуш теряется.
-- Прод: Solid Queue `connects_to :queue`. Immediate enqueue виден другому соединению до COMMIT primary.
-- Способ как #39 Патч 2: локальный `enqueue_after_transaction_commit = true` на `Shop::ReadyPushJob`. `ApplicationJob` / `OrderStatusPushNotifier` / broadcaster / `WithTenantPgContext` не трогать.
-- Retry `perform_later` из самой job идёт уже вне транзакции запроса — backoff TASK_92 Патч 1 не ломать.
-- Test adapter + transactional tests не доказательство прода — нужен Solid Queue + второе соединение, `use_transactional_tests = false`.
+- Репро 2026-12-24: сессия A с 3 картами, OTP телефона B (B нет в БД) → **тот же** `customer_id`, телефон A перезаписан на B, на сессии остаются 3 карты A. Корень: `PhoneVerifiedCustomerLinker` берёт `session_customer`, если B не найден, затем `customer.phone = @phone`.
+- `CustomerSession` уже per-tenant. `GET /shop/api/user/cards` берёт только session `customer_id`; `?email=` контроллер не использует (есть IDOR-тест без сессии).
+- Checkout грузит `/user/cards?email=…`, но список всё равно от session customer. `onWizardPhoneChange` снимает `phoneVerified`, `savedCards` явно не чистит до следующего `loadSavedCards`.
+- Silent refresh: `SessionRefresh` ставит customer из `MobileSession.refresh_token`. После OTP клиент сохраняет новый `refresh_token` из ответа linker.
+- Subtask 4.1: `CustomerKey = mobile_customers.id`. Банк (проверено ранее): одна PAN под разными CustomerKey → разные `CardId` и `RebillId`. `bank_card_id` = webhook `CardId`. `card_hash` = HMAC(`CardId`), глобально уникален среди активных карт. `blocked_method_taken` — отказ, если тот же `card_hash`/`bank_card_id` уже активен у другого customer. `GetCardList` нет.
+- Subtask 4.2 (решение до Build): уникальный индекс **не** менять. Независимая привязка общей PAN держится на своём CustomerKey → свой CardId/RebillId. Не копировать RebillId и чужие карты. Миграции нет. Владелец: «всё до деплоя».
 
 ## Файлы (ожидаемо)
 
-- `app/jobs/shop/ready_push_job.rb` — локальный флаг COMMIT
-- `test/jobs/shop/ready_push_job_test.rb` — флаг / ApplicationJob не глобальный
-- `test/integration/barista_order_ready_push_after_commit_test.rb` — COMMIT / nested / rollback / Solid Queue / `update_status`
-- `test/jobs/shop/order_ready_cascade_job_test.rb` — сосед: флаг ReadyPushJob = true (TASK_122)
-- `app/services/shop/order_status_push_notifier.rb` — не менять
-- `docs/operations/session/COMPONENT_MAP.md` — строка `ReadyPushJob` добавлена после Review
+- `app/services/shop/phone_verified_customer_linker.rb` — новый телефон при занятой verified-сессии → отдельный customer
+- `app/frontend/routes/Checkout.svelte` — сброс `savedCards` при смене телефона / новой верификации
+- `app/frontend/components/PaymentMethodsSheet.svelte` — только если список карт живёт внутри шторки
+- `test/services/shop/phone_verified_customer_linker_test.rb` — Subtask 2/3/8
+- `test/integration/shop/api/checkout_identity_test.rb` — HTTP-изоляция карт + refresh
+- `test/integration/shop/api/ownership_idor_test.rb` — email spoof при сессии B
+- `test/services/payments/shared_card_variant_a_test.rb` — независимая привязка общей PAN
+- `test/javascript/checkout_saved_cards_account_switch_test.mjs` — очистка `savedCards`
+- Соседи без правок: `customer_session.rb`, `user_cards_controller.rb`, `saved_card_store.rb`, `session_refresh.rb` — сверка
 
 ## Не ломать
 
-- Push условия, claim/`ready_notified_at`, retry backoff, FCM payload, Wallet fallback
-- SMS `OrderReadyCascadeJob` и Патч 2 #39
-- `WithTenantPgContext`, `ApplicationJob`, глобальный ActiveJob
-- Cable, регистрация токена, клиентская подписка
+- Гостевая первая OTP-привязка телефона (тот же `customer_id`)
+- Переключение на уже существующий телефонный аккаунт без дубля и без переноса карт
+- Выдача карт только session customer; СБП; оплата своим RebillId
+- Глобальный `blocked_method_taken` при одном и том же `CardId` у другого customer
 
 ## Проверка
 
-- `ruby bin/rails test test/jobs/shop/ready_push_job_test.rb test/services/shop/order_status_push_notifier_test.rb test/integration/barista_order_ready_push_after_commit_test.rb`
-- `ruby bin/rails test test/jobs/shop/order_ready_cascade_job_test.rb test/services/shop/guest_order_broadcaster_test.rb test/controllers/barista/orders_controller_test.rb`
+- `ruby bin/rails test test/services/shop/phone_verified_customer_linker_test.rb test/services/payments/shared_card_variant_a_test.rb test/services/payments/saved_card_store_test.rb test/integration/shop/api/ownership_idor_test.rb test/integration/shop/api/checkout_identity_test.rb`
+- `node --test test/javascript/checkout_saved_cards_account_switch_test.mjs`
 
 ## SBR
 
-- [x] Intake TASK_122
 - [x] SPEC
-- [x] RED
-- [x] GREEN
-- [x] REVIEW
+- [ ] RED
+- [ ] GREEN
+- [ ] REVIEW

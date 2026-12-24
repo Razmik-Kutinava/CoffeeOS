@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_123 intake** (2026-12-24) · изоляция платёжных профилей телефонов · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-123-Изоляция-платёжных-профилей-телефонных-аккаунтов.md) | SPEC → Build (владелец: всё до deploy) |
+| **TASK_123 SPEC** (2026-12-24) · linker перезаписывает телефон A на B · индекс карт не менять · [todo](todo.md) | RED → GREEN (владелец: всё до deploy) |
 | **TASK_122 REVIEW** (2026-12-24) · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` · CI green · [todo](todo.md) | 👤 deploy |
 | **#39 Патч 2 REVIEW** (2026-12-24) · cascade job после COMMIT · GREEN `97467574` · CI green · [todo](todo.md) | 👤 deploy |
 | **fix Sentry RUBY-1X/1Y** (2026-12-23) · GREEN `13e7cb34` · ушёл тем же push · CI green | 👤 deploy → Sentry resolve 1X/1Y |
