@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-25 — docs: ops after CI green TASK_124
+
+- CI [51740129642](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51740129642): 2572 runs, 0 failures, 1 skip · brakeman/bundler-audit/importmap/rubocop PASS · system-test skip (нет `test/system`).
+- Semgrep [51740129670](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51740129670) · CodeQL [51740129690](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51740129690) green. Deploy — апрув.
+
 ## 2026-12-25 — /review: TASK_124 повтор без обязательного email
 
 - `historyRepeatAdapter.js`: повтор из истории ЛК/чека больше не требует локальные имя и email; `POST /orders` шлёт их только если есть. Quick Repeat / Checkout / CheckoutIdentity / Receipt builder не менялись.

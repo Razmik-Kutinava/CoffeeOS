@@ -5,7 +5,7 @@
 **Дата:** 2026-12-25 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** TASK_124 deploy после CI green — только апрув · параллельно 👤 live-приёмка v538  
+**Следующий шаг:** TASK_124 deploy — только апрув · CI green [51740129642](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51740129642) · параллельно 👤 live-приёмка v538  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=5  
 **⚠️ Субагенты:** пора · витрина/оплата TASK_124 — настаиваем прогнать bugbot+security перед деплоем (не блокер)  
 **crit-audit:** `CLEAN` · `a93b1c15` · CA-002/003 `fixed`  
@@ -13,7 +13,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_124 REVIEW** (2026-12-25) · повтор ЛК без обязательного email · RED `cecf2203` → GREEN `a93b1c15` · Entire `01MANY1BWR5W8QAJD9QE7P0SSJ` · [todo](todo.md) · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) | CI green → deploy апрув |
+| **TASK_124 REVIEW** (2026-12-25) · повтор ЛК без обязательного email · RED `cecf2203` → GREEN `a93b1c15` · Entire `01MANY1BWR5W8QAJD9QE7P0SSJ` · CI green [51740129642](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51740129642) · [todo](todo.md) · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) | deploy апрув |
 | **🚀 v538** (2026-12-24) · TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · deploy [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · эконом PASS · [MCP](../milestones/veha_2/artifacts/mcp/fly_v538_2026-12-24/MCP_RESULT.md) · [todo](todo.md) | 👤 live |
 | **TASK_123** на Fly v538 · OTP B свой customer · GREEN `0911f48c` | 👤 два телефона, карты не смешиваются |
 | **TASK_122** на Fly v538 · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` | 👤 ready → push |
