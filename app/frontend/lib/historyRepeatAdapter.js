@@ -69,12 +69,6 @@ export async function createOrderFromHistoryOrder(
   }
 
   const profile = loadProfile()
-  if (!profile?.email || !profile?.name) {
-    const err = new Error("Укажите имя и email в профиле")
-    err.httpStatus = 422
-    err.code = "profile_required"
-    throw err
-  }
 
   await api("/cart", { method: "DELETE" })
   for (const line of lines) {
@@ -88,8 +82,8 @@ export async function createOrderFromHistoryOrder(
   const res = await api("/orders", {
     method: "POST",
     body: JSON.stringify({
-      name: profile.name,
-      email: profile.email,
+      name: profile?.name,
+      email: profile?.email,
       payment_method: "card",
       defer_payment_init: true,
       client_order_uuid: crypto.randomUUID()

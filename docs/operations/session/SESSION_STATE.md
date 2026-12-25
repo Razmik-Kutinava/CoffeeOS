@@ -9,7 +9,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
-| **TASK_124 SPEC** (2026-12-25) · снять `profile_required` только в history repeat · [todo](todo.md) · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) · код не менялся | RED после go |
+| **TASK_124 GREEN** (2026-12-25) · history repeat без локального email · [todo](todo.md) · JS 27/0 + 2/0 · Rails 26/0 | `/review` после go |
 | **🚀 v538** (2026-12-24) · TASK_123+122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · Sentry 24h 0 новых · logs 5xx 0 · MCP PASS · [todo](todo.md) | 👤 live OTP / ready / банк |
 | **TASK_123** на Fly · checkout сброс карт · `/user/cards` 401 без сессии | 👤 два телефона |
 | **TASK_122** на Fly · `ReadyPushJob` после COMMIT | 👤 ready → push |
