@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-25 — /review: TASK_124 повтор без обязательного email
+
+- `historyRepeatAdapter.js`: повтор из истории ЛК/чека больше не требует локальные имя и email; `POST /orders` шлёт их только если есть. Quick Repeat / Checkout / CheckoutIdentity / Receipt builder не менялись.
+- Local: JS 27/0 + 2/0 · Rails 26/0 · crit-audit CLEAN. RED `cecf2203` → GREEN `a93b1c15`. Entire `01MANY1BWR5W8QAJD9QE7P0SSJ`. Deploy — апрув.
+
 ## 2026-12-25 — docs: SPEC TASK_124 (повтор без обязательного email)
 
 - Блокер только клиентский: `historyRepeatAdapter.js` + `loadGuestProfile()` без полного name/email. Сервер `CheckoutIdentity` и Receipt Phone уже допускают заказ без email при verified phone.
