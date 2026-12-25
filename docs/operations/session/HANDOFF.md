@@ -2,10 +2,10 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
+**Дата:** 2026-12-25 · **ctx_trim:** `2026-11-02` (⚠️ >7d)  
 **Ветка:** `develop`  
 **Очередь:** [`PUSH_SMS_QUEUE.md`](../milestones/veha_2/requirements/PUSH_SMS_QUEUE.md) — один шаг = новый чат  
-**Следующий шаг:** 👤 live-приёмка v538: OTP двух телефонов / ready push+SMS / возврат банка  
+**Следующий шаг:** TASK_124 PHASE 1 SPEC (intake 2026-12-25) · параллельно 👤 live-приёмка v538  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=4  
 **⚠️ Субагенты:** пора · оплата TASK_123 / статусы — настаиваем прогнать bugbot+security (не блокер; деплой уже сделан)  
 **crit-audit:** `CLEAN` · `0911f48c` · CA-002/003 `fixed`  
@@ -13,6 +13,7 @@
 
 | Сейчас | Дальше |
 |--------|--------|
+| **TASK_124 intake** (2026-12-25) · повтор ЛК без обязательного email · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) · [Google Doc](https://docs.google.com/document/d/1LsCCLrV_cvWa-0h9IgXdEB4-dB7At_BT-S7sQ5RYpJg/edit?usp=drivesdk) · код не менялся | PHASE 1 SPEC после go |
 | **🚀 v538** (2026-12-24) · TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · deploy [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · эконом PASS · [MCP](../milestones/veha_2/artifacts/mcp/fly_v538_2026-12-24/MCP_RESULT.md) · [todo](todo.md) | 👤 live |
 | **TASK_123** на Fly v538 · OTP B свой customer · GREEN `0911f48c` | 👤 два телефона, карты не смешиваются |
 | **TASK_122** на Fly v538 · `ReadyPushJob` после COMMIT · GREEN `2d472f4b` | 👤 ready → push |

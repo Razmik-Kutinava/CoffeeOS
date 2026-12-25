@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-25 — docs: intake TASK_124 (повтор без обязательного email)
+
+- Дословно сохранён Google Doc TASK_124: повтор из истории ЛК / чека без обязательных локальных имени и email; подтверждённый телефон остаётся; Quick Repeat и Checkout не scope.
+- Код не менялся. Дальше PHASE 1 SPEC.
+
 ## 2026-12-24 — Fly v538: TASK_123 + TASK_122 + #39 Патч 2 + RUBY-1X/1Y
 
 - Deploy [51610474652](https://github.com/Razmik-Kutinava/CoffeeOS/actions/runs/51610474652) · image `01MAM97CYC8M7E3DVNPP2D53F6` · HEAD `dd4de785` · миграций нет.

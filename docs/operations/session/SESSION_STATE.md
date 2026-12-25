@@ -2,13 +2,14 @@
 
 ## Шапка (агент читает только это + todo + ISSUES «🔴 Открыто»)
 
-**Дата:** 2026-12-24 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
+**Дата:** 2026-12-25 · **ctx_trim:** `2026-11-02` (⚠️ >7d — `/ctx-trim`)  
 **Ветка:** `develop`  
 **Субагенты-батч:** last=deploy-sentry-brevo 2026-12-20 · tasks_since=4  
 **⚠️ Субагенты:** пора (4 задачи с батча) · оплата TASK_123 + статусы — настаиваем прогнать bugbot+security (не блокер; деплой уже на v538)
 
 | Сейчас | Дальше |
 |--------|--------|
+| **TASK_124 intake** (2026-12-25) · повтор из истории без обязательного email · [ТЗ](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) · код не менялся | PHASE 1 SPEC после go |
 | **🚀 v538** (2026-12-24) · TASK_123+122 + #39 Патч 2 + RUBY-1X/1Y · image `01MAM97C…` · Sentry 24h 0 новых · logs 5xx 0 · MCP PASS · [todo](todo.md) | 👤 live OTP / ready / банк |
 | **TASK_123** на Fly · checkout сброс карт · `/user/cards` 401 без сессии | 👤 два телефона |
 | **TASK_122** на Fly · `ReadyPushJob` после COMMIT | 👤 ready → push |
