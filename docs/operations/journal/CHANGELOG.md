@@ -11,6 +11,11 @@
 
 ## Текущий месяц (2026-12)
 
+## 2026-12-25 — docs: SPEC TASK_124 (повтор без обязательного email)
+
+- Блокер только клиентский: `historyRepeatAdapter.js` + `loadGuestProfile()` без полного name/email. Сервер `CheckoutIdentity` и Receipt Phone уже допускают заказ без email при verified phone.
+- Решение: снять гейт только в адаптере; `shopGuestProfile.js` / Quick Repeat / Checkout не трогать. Код продукта ещё не менялся.
+
 ## 2026-12-25 — docs: intake TASK_124 (повтор без обязательного email)
 
 - Дословно сохранён Google Doc TASK_124: повтор из истории ЛК / чека без обязательных локальных имени и email; подтверждённый телефон остаётся; Quick Repeat и Checkout не scope.
