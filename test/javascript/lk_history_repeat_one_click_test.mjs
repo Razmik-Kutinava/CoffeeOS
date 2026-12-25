@@ -116,6 +116,91 @@ describe("TASK_94 — historyRepeatAdapter", () => {
     const post = calls.find((c) => c.path === "/orders" && c.method === "POST")
     const body = JSON.parse(post.body)
     assert.equal(body.defer_payment_init, true)
+    assert.equal(body.email, "t@test.com")
+    assert.equal(body.name, "Test")
+  })
+})
+
+describe("TASK_124 — history repeat without local name/email", () => {
+  const histOrder = {
+    id: "hist-1",
+    items: [ { product_id: "p1", quantity: 1, selected_modifiers: [] } ]
+  }
+
+  function stubApi(calls, { postImpl } = {}) {
+    return async (path, opts = {}) => {
+      calls.push({ path, method: opts.method || "GET", body: opts.body })
+      if (path === "/cart" && opts.method === "DELETE") return {}
+      if (path === "/orders" && opts.method === "POST") {
+        if (postImpl) return postImpl()
+        return { order_id: "new-99", id: "new-99" }
+      }
+      throw new Error(`unexpected ${opts.method} ${path}`)
+    }
+  }
+
+  it("Subtask 1: no localStorage profile still creates order", async () => {
+    const mod = await import("../../app/frontend/lib/historyRepeatAdapter.js")
+    const calls = []
+    const { orderId } = await mod.createOrderFromHistoryOrder(histOrder, {
+      api: stubApi(calls),
+      loadProfile: () => null,
+      addToCartFn: async () => ({})
+    })
+    assert.equal(orderId, "new-99")
+    assert.ok(calls.some((c) => c.path === "/orders" && c.method === "POST"))
+    const body = JSON.parse(calls.find((c) => c.path === "/orders" && c.method === "POST").body)
+    assert.equal(body.email, undefined)
+    assert.equal(body.defer_payment_init, true)
+  })
+
+  it("Subtask 2: name without email still creates order", async () => {
+    const mod = await import("../../app/frontend/lib/historyRepeatAdapter.js")
+    const calls = []
+    const { orderId } = await mod.createOrderFromHistoryOrder(histOrder, {
+      api: stubApi(calls),
+      loadProfile: () => ({ name: "Ann" }),
+      addToCartFn: async () => ({})
+    })
+    assert.equal(orderId, "new-99")
+    const body = JSON.parse(calls.find((c) => c.path === "/orders" && c.method === "POST").body)
+    assert.equal(body.name, "Ann")
+    assert.equal(body.email, undefined)
+  })
+
+  it("Subtask 6: receipt uses same adapter; missing email does not block", async () => {
+    const src = readFileSync(join(root, "app/frontend/routes/OrderReceipt.svelte"), "utf8")
+    assert.match(src, /runHistoryRepeatPayFlow/)
+    const adapter = readFileSync(join(root, "app/frontend/lib/historyRepeatAdapter.js"), "utf8")
+    assert.doesNotMatch(adapter, /profile_required/)
+    assert.doesNotMatch(adapter, /Укажите имя и email в профиле/)
+  })
+
+  it("Subtask 8: real POST error is not masked as missing profile", async () => {
+    const mod = await import("../../app/frontend/lib/historyRepeatAdapter.js")
+    const calls = []
+    await assert.rejects(
+      () =>
+        mod.createOrderFromHistoryOrder(histOrder, {
+          api: stubApi(calls, {
+            postImpl: () => {
+              throw Object.assign(new Error("Не удалось создать заказ"), {
+                httpStatus: 500,
+                error_code: "server_error"
+              })
+            }
+          }),
+          loadProfile: () => null,
+          addToCartFn: async () => ({})
+        }),
+      (err) => err.code !== "profile_required" && err.httpStatus === 500
+    )
+  })
+
+  it("Subtask 7: Quick Repeat still requires local name and email", () => {
+    const src = readFileSync(join(root, "app/frontend/lib/createRepeatInlineOrder.js"), "utf8")
+    assert.match(src, /profile_required/)
+    assert.match(src, /!profile\?\.email \|\| !profile\?\.name/)
   })
 })
 

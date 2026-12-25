@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Статус** | SPEC 2026-12-25 · код не менялся |
+| **Статус** | RED 2026-12-25 · продукт не менялся |
 | **ТЗ** | [`TASK-124-…`](../milestones/veha_2/requirements/customer_tasks/TASK-124-Повторная-покупка-без-обязательного-email-в-профиле.md) |
 | **Google Doc** | https://docs.google.com/document/d/1LsCCLrV_cvWa-0h9IgXdEB4-dB7At_BT-S7sQ5RYpJg/edit?usp=drivesdk |
 | **Расширяет** | TASK_94 · ЛК / чек → `historyRepeatAdapter.js` |
@@ -55,6 +55,6 @@
 ## SBR
 
 - [x] SPEC
-- [ ] RED
+- [x] RED
 - [ ] GREEN
 - [ ] REVIEW
